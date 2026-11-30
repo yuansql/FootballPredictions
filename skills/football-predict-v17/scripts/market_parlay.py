@@ -10,17 +10,18 @@
   2. 每场进球数 8 档 SP：getFixedBonusV1.qry?matchId=<id>
 
 形态：
-  --form spf-spf    胜平负 × 胜平负（跨场）
-  --form spf-ttg    胜平负 × 进球数（另一场，进球数按相邻双档复式）
-  --form both       两种形态都出（默认）
+  --form spf-spf    胜平负 × 胜平负（跨场）← 默认；求中奖优先（通常更好中、本金更低）
+  --form spf-ttg    胜平负 × 进球数双选（次选；复式 2 注，通常更难中）
+  --form both       两种形态都出（仅用户要对比时）
 
 过滤：
   --min-sp   最低合计 SP（默认 2.00；低于此「中了也可能亏」，建议保留门槛）
   --top      每种形态展示前 N 组（默认 5）
 
 用法：
-  python3 scripts/market_parlay.py                    # 全部形态，SP>=2.00
-  python3 scripts/market_parlay.py --form spf-ttg     # 只要胜平负+进球数双选
+  python3 scripts/market_parlay.py                    # 默认胜平负×胜平负，SP>=2.00
+  python3 scripts/market_parlay.py --form spf-ttg     # 点名胜平负+进球数双选
+  python3 scripts/market_parlay.py --form both        # 两种都出做对比
   python3 scripts/market_parlay.py --min-sp 1.5 --top 8
 """
 from __future__ import annotations
@@ -178,8 +179,8 @@ def best_parlays(cands: list, form: str, min_sp: float, top: int) -> None:
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--form", choices=["spf-spf", "spf-ttg", "both"], default="both",
-                   help="票面形态，默认 both")
+    p.add_argument("--form", choices=["spf-spf", "spf-ttg", "both"], default="spf-spf",
+                   help="票面形态，默认 spf-spf（胜平负×胜平负）；ttg/both 须显式指定")
     p.add_argument("--min-sp", type=float, default=2.0,
                    help="最低合计 SP（默认 2.00，低于此中了易亏）")
     p.add_argument("--top", type=int, default=5, help="每形态展示前 N 组")
