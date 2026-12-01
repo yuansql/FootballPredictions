@@ -25,6 +25,16 @@ class ProbabilityModelTests(unittest.TestCase):
         self.assertAlmostEqual(sum(total_goals_probabilities(model)), 1)
         self.assertAlmostEqual(total_goals_probabilities(model)[0], model['matrix'][0][0] / model['coverage'])
 
+    def test_dixon_coles_lifts_draw_and_keeps_mass(self):
+        plain = score_matrix(1.4, 1.1, rho=0)
+        fixed = score_matrix(1.4, 1.1)
+        self.assertAlmostEqual(fixed['coverage'], plain['coverage'], places=9)
+        self.assertGreater(result_probabilities(fixed)[1], result_probabilities(plain)[1])
+        self.assertGreater(fixed['matrix'][0][0], plain['matrix'][0][0])
+        self.assertLess(fixed['matrix'][1][0], plain['matrix'][1][0])
+        with self.assertRaises(ValueError):
+            score_matrix(1.4, 1.1, rho=-1.0)
+
     def test_handicap_sign(self):
         model = score_matrix(1.5, 1.0)
         win, push, lose = handicap_probabilities(model, -1)

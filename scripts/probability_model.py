@@ -45,12 +45,34 @@ def poisson_probabilities(lam, tail_tolerance=1e-4, max_goals=30):
     raise ValueError('λ 过大或 max_goals 太小，尾部未达到精度要求')
 
 
-def score_matrix(lambda_home, lambda_away, tail_tolerance=1e-4):
+# Dixon-Coles 低比分修正：ρ<0 抬高 0-0/1-1、压低 1-0/0-1。
+# -0.10：40 场账本按时间往前验证 Brier 0.617→0.614，平局均值 24%→26%（实际 30%）。
+DC_RHO = -0.10
+
+
+def _dc_tau(home_goals, away_goals, lambda_home, lambda_away, rho):
+    if home_goals == 0 and away_goals == 0:
+        return 1 - lambda_home * lambda_away * rho
+    if home_goals == 0 and away_goals == 1:
+        return 1 + lambda_home * rho
+    if home_goals == 1 and away_goals == 0:
+        return 1 + lambda_away * rho
+    if home_goals == 1 and away_goals == 1:
+        return 1 - rho
+    return 1.0
+
+
+def score_matrix(lambda_home, lambda_away, tail_tolerance=1e-4, rho=DC_RHO):
     home = poisson_probabilities(lambda_home, tail_tolerance)
     away = poisson_probabilities(lambda_away, tail_tolerance)
-    matrix = tuple(tuple(h * a for a in away) for h in home)
+    rho = float(rho)
+    taus = [_dc_tau(i, j, float(lambda_home), float(lambda_away), rho) for i in (0, 1) for j in (0, 1)]
+    if min(taus) < 0:
+        raise ValueError(f'ρ={rho} 对 λ=({lambda_home},{lambda_away}) 越界，低比分格出现负概率')
+    matrix = tuple(tuple(h * a * _dc_tau(i, j, lambda_home, lambda_away, rho)
+                         for j, a in enumerate(away)) for i, h in enumerate(home))
     coverage = sum(map(sum, matrix))
-    return {'home': home, 'away': away, 'matrix': matrix, 'coverage': coverage}
+    return {'home': home, 'away': away, 'matrix': matrix, 'coverage': coverage, 'rho': rho}
 
 
 def _normalized(matrix):
