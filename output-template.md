@@ -37,7 +37,7 @@
 预算=·｜本金=·
 实际腿=场次/玩法/选项/SP/p_model/保守P（腿只能来自已研究场次）
 研究票=不出｜弃因=研究二串一已废止
-市场求中奖=另附 market_parlay 结果（与研究不可混算）
+市场求中奖=另附 market_parlay 结果（每天一张；与研究不可混算；禁止另附博单）
 
 账本=每场一行 pred-ledger.csv 已追加（date,match,λ,p,保守P,方向,选项,SP,EV,保守EV,ticket,score,note）
 ```
