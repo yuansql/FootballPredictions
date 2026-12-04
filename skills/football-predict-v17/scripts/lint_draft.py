@@ -3172,7 +3172,8 @@ def lint_conservative_probability(sections: list[dict], day: str | None = None,
     cand_m = re.search(r'【票面候选】([^\n]*)', content)
     candidates = sorted(set(re.findall(r'(?<!\d)(\d{3})(?!\d)',
                                        cand_m.group(1).split('剔=', 1)[0]))) if cand_m else []
-    # 保守EV>0 是唯一硬出票闸，所以进了票的场次不许用 null 绕过；未进票的候选允许「未估」
+    # 研究二串一（V17.4.109+）不以保守EV>0为闸；本 lint 仍用于旧 V18 tickets.json 路径。
+    # 进了票的场次不许用 null 绕过；未进票的候选允许「未估」
     ticketed: set[str] = set()
     for line in _ticket_lines(content):
         if not re.search(r'=\s*空', line):

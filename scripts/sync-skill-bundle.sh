@@ -110,6 +110,14 @@ if [[ "$LOCAL" -eq 1 ]]; then
       echo "OK also synced → ${skills_dir}/football-predict-v17"
     fi
   done
+  # Grok / agent-host-daemon 个人 store（与 Cursor AgentStores 并列）
+  GROK_STORE_BASE="$HOME/.grok/agent-host-daemon/cursor_agent_stores"
+  for skills_dir in "$GROK_STORE_BASE"/*/files/skills; do
+    if [[ -d "$skills_dir/football-predict-v17" ]]; then
+      sync_local_skill "$skills_dir/football-predict-v17"
+      echo "OK also synced → ${skills_dir}/football-predict-v17"
+    fi
+  done
   echo "OK synced → ${REF} + 本机 Cursor (${CUR} 与 ~/.cursor/skills/football-predict-v17)"
 else
   echo "OK synced → ${REF}（--no-local 未装本机）"

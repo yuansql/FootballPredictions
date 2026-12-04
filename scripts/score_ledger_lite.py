@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""一行账本打分器：读 pred-ledger.csv，输出累计校准指标、求中奖票真实中奖率与排雷对比。
+"""一行账本打分器：读 pred-ledger.csv，输出累计校准指标、研究二串一/求中奖票真实中奖率与排雷对比。
 
 账本列：date,match,lam_h,lam_a,pH,pD,pA,consH,consD,consA,direction,pick,sp_taken,ev,cons_ev,ticket,score,note
   [,mkt_pH,mkt_pD,mkt_pA,veto,mkt_pick,mkt_sp]
@@ -69,6 +69,34 @@ def load(paths):
     return all_scored, [r for r in all_scored if (r.get('pH') or '').strip()]
 
 
+def report_research_ticket(all_scored):
+    """ticket=是 且有 pick/sp 的腿，按日凑成研究二串一复盘（V17.4.109）。"""
+    by_date = {}
+    for r in all_scored:
+        if (r.get('ticket') or '').strip() == '是' and (r.get('pick') or '').strip():
+            by_date.setdefault(r['date'], []).append(r)
+    days = won = 0
+    staked = returned = 0.0
+    for date, legs in sorted(by_date.items()):
+        if len(legs) != 2:
+            print(f'{date} 研究票腿数={len(legs)}，不是二串一，跳过')
+            continue
+        a, b = legs
+        try:
+            sp_a, sp_b = float(a['sp_taken']), float(b['sp_taken'])
+            hit = pick_won(a['pick'].strip(), a['score']) and pick_won(b['pick'].strip(), b['score'])
+        except (TypeError, ValueError) as exc:
+            print(f'{date} 研究票无法计分：{exc}')
+            continue
+        days += 1
+        won += bool(hit)
+        staked += 2.0
+        returned += sp_a * sp_b * 2 if hit else 0.0
+    if days:
+        print(f'研究二串一真实中奖={won}/{days}（{won / days * 100:.0f}%）｜本金={staked:.0f} '
+              f'返还={returned:.2f}｜ROI={(returned - staked) / staked * 100:+.1f}%')
+
+
 def report_market_ticket(all_scored):
     by_date = {}
     for r in all_scored:
@@ -114,6 +142,7 @@ def main(argv=None):
     if not all_scored:
         print('账本中没有已填 score 的行')
         return 1
+    report_research_ticket(all_scored)
     report_market_ticket(all_scored)
     if not scored:
         return 0
