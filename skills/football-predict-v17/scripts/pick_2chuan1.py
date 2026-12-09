@@ -17,7 +17,7 @@
 
 候选须由宿主按 SKILL V17.4.110 **取格规则**筛好再喂：每场最多 1 行；
 观望不进；有倾向用倾向；否则允许集内 p_model 最高。本脚本不解析方向。
-求中奖市场票仍用 scripts/market_parlay.py，两者不可混算；共胆由宿主交票告警。
+求中奖市场票仍用 scripts/market_parlay.py，两者不可混算；共胆由宿主按 V17.4.111 禁双买并写处置（默认只留研究票）。
 """
 from __future__ import annotations
 
