@@ -40,7 +40,7 @@ bash scripts/sync-skill-bundle.sh --no-local
 
 需要同时更新本机 Cursor/Agents 时去掉 `--no-local`。`README.md` 只留仓库根，其余执行文件由同步脚本复制进 `skills/football-predict-v17/`。
 
-历史规则与旧脚本仅作资料保留，不属于当前交卷流程。
+历史变更以 git 为准；skill 包内不保留废脚本与旧版本史。
 
 ## 免责声明
 

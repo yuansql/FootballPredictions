@@ -1,131 +1,19 @@
 # football-predict-v17 sync stamp
+synced_at: 2026-12-10 19:35:00
+version_note: V17.4.116 删库防幻觉（亲爱的点名）：删版本史/专闸详表/V15.6 rules/人设提示词；根目录删 lint_draft·audit_delivery·旧 score_ledger 等废脚本；SYNC 只留现行 7 脚本+现行 references；历史以 git 为准。
+
+# football-predict-v17 sync stamp
+synced_at: 2026-12-10 19:32:00
+version_note: V17.4.115 防幻觉第二刀：手算/复盘/样例对齐01+账本；sync停发lint/audit；钉死λ相对差公式。
+
+# football-predict-v17 sync stamp
 synced_at: 2026-12-10 19:11:50
-version_note: V17.4.114 单关闸（亲爱的点名提命中）：锁向非镜像+单关形四格；玩法优先进球双档→半全场同边→比分同向篮；核对仅显示单关；一天0～1场。含4.113废稿清理一并上传。
+version_note: V17.4.114 单关闸：锁向非镜像+单关形四格；玩法优先进球双档→半全场同边→比分同向篮。
 
 # football-predict-v17 sync stamp
 synced_at: 2026-12-10 18:59:16
-version_note: V17.4.113 删废过程稿字样与死文件（亲爱的点名防幻觉）：现行正文不再提已废旁稿；删01a模板/票面校验/外部启动卡/球赛预测框架V18；交卷只写01+账本。
+version_note: V17.4.113 删废过程稿字样与死文件；交卷只写01+账本。
 
 # football-predict-v17 sync stamp
 synced_at: 2026-12-10 18:55:24
-version_note: V17.4.112 捋顺数据源矛盾（亲爱的点名）：捷报主情报+竞彩补SP；开始今天的硬序按场推进；废止取证速查必_raw/必01a/必三页；票面带序号。SKILL+使用+防偷懒+取证速查+output-template+版本史+日夹rule。
-
-# football-predict-v17 sync stamp
-synced_at: 2026-12-09 11:02:56
-version_note: V17.4.111 禁共胆双买（亲爱的点名·听你的·改skill同步后上传）：研究票与市场票重叠腿禁止两张都买；处置=只留研究|只留市场；默认留研究；点名求中才留市场。覆盖 4.110 默认两票都留。SKILL+output-template+防偷懒+使用+版本史。
-
-# football-predict-v17 sync stamp
-synced_at: 2026-11-13 15:21:00
-version_note: 分析优先版替换 V17.4.99 正文（亲爱的点名把戳记、个人 store、日夹家规对齐）：默认研究5场；同一比分矩阵、实际SP、真实EV、保守EV决定出票；不写01a/过程稿/_raw，不做赛前lint与冻结。同步增加个人 store `AgentStores/.../files/skills/football-predict-v17`。此前戳记停在 2026-11-04 的 V17.4.99。
-
-# football-predict-v17 sync stamp
-synced_at: 2026-11-04 11:05:00
-version_note: V17.4.99 没有一侧写观望（亲爱的「如何调整」后点名改、同步、上传）：方向=观望、倾向=不定、强制=不定，须一句弃因；不进推的准确率，不进票；禁止硬装成不败或主胜。lint WATCH_PUSH_DAY=2026-11-04。
-
-# football-predict-v17 sync stamp
-synced_at: 2026-11-03 10:15:00
-version_note: V17.4.98 谁赢盖不住禁止译成胜/平（亲爱的「改skill」，并改掉装不进本金就空仓）：三个胜平负都活着则出票通道=进球且区间各档都买；不设每天12元上限，金额按注数，翻倍按该票实际本金。已倾斜到单侧的场仍买该侧。lint 未加。SKILL+防偷懒+使用+output-template+README+版本史+账本。
-
-# football-predict-v17 sync stamp
-synced_at: 2026-10-27 10:05:00
-version_note: V17.4.97 稳票回到翻倍（亲爱的「稳票只要2倍以上就行」「1.30×1.35中了也没多少，冷门一下就没了」）：稳/博都 翻倍=过；回本档只覆盖10-23～10-26。lint STABLE_DOUBLE_DAY。SKILL+output-template+防偷懒+使用+README+版本史+lint_draft。
-
-# football-predict-v17 sync stamp
-synced_at: 2026-10-23 10:30:00
-version_note: V17.4.96 瘦身（亲爱的选「只合并文字、lint 不动，然后冻结到 30 场」）：SKILL 去掉文首 27 段版本补丁与按版本禁止条，【今日票面】重写为当前有效规则一份（稳回本/博翻倍/让平禁稳/不败胜平/分散/单关仅点名）；强弱对位、伤停已核并入正文；候选≤4 对齐；原文搬 references/版本史.md。lint 与 self-check、10-21/10-22 回放结果不变。SKILL+防偷懒+使用+README+版本史。
-
-# football-predict-v17 sync stamp
-synced_at: 2026-10-23 09:35:00
-version_note: V17.4.95 稳只须回本（亲爱的「稳票会经常空着，中奖概率大可以试一下，玩法不限」→「至少不亏本就行」）：稳票门槛由翻倍改为 回本=过（每条命中路返还≥该票本金），写 中率≈NN%（不设硬线）；博仍翻倍=过；过不了回本→稳=空｜弃因=回本不过。lint STABLE_NOLOSE_DAY。SKILL+output-template+防偷懒+使用+README+lint_draft。
-
-# football-predict-v17 sync stamp
-synced_at: 2026-10-23 09:40:00
-version_note: V17.4.94 纠正4.91（亲爱的选「让平只进博」）：让平只赢1球才中≈24%，进稳后稳票≈17%与博无异 → 让平禁进稳；不败进稳只许胜/平复式；过不了翻倍→稳=空，禁为过翻倍塞让平。lint RANGPING_STABLE_DAY。SKILL+output-template+防偷懒+使用+README+lint_draft。
-
-# football-predict-v17 sync stamp
-synced_at: 2026-10-23 09:30:00
-version_note: V17.4.93 伤停排除须新缺（亲爱的「先查4场是不是旧缺，≥2场再加」→查得4/4旧缺）：【伤停排除】加缺几场=新缺；核心不在上一场阵容=已缺、资格限制=旧缺，不能当排除理由。lint INJURY_CORE_DAY。SKILL+取证速查+output-template+防偷懒+使用+README+lint_draft。
-
-# football-predict-v17 sync stamp
-synced_at: 2026-10-23 09:15:00
-version_note: V17.4.92 伤停排除（亲爱的「直接改：名单长只能暂缓」）：理由靠伤停排主胜|客胜须【伤停排除】核心缺=｜打不了=，写不出只能暂缓；依据同类穿4场（10-20 010、10-21 005/011、10-22 003）。lint INJURY_CORE_DAY=2026-10-23。SKILL+output-template+防偷懒+使用+README+lint_draft。
-
-# football-predict-v17 sync stamp
-synced_at: 2026-10-22 18:25:00
-version_note: V17.4.91 玩法不限落地（亲爱的「买票玩法不限的」→「改」）：出票按剧本选玩法；不败进稳须胜/平或小胜让平；禁倾向单选拧稳；禁默认全场胜平负单选凑串；lint 只扫【今日票面】。lint PLAY_MAP_DAY。SKILL+防偷懒+使用+README+output-template+lint_draft。
-
-# football-predict-v17 sync stamp
-synced_at: 2026-10-22 18:20:00
-version_note: V17.4.90 账本12元稳+博（亲爱的「每天12元一张稳一张博玩法不限怎么忘了」）：每天12元、稳+博各一张二串一、玩法不限、默认8+4、候选/认真拆≤4、禁共用胆、单关不默认。lint LEDGER_DUAL_DAY。SKILL+防偷懒+使用+README+lint_draft。
-
-# football-predict-v17 sync stamp
-synced_at: 2026-10-22 18:10:00
-version_note: V17.4.89 账本改回二串一（亲爱的「不需要单关，改回2串一」）：每晚≤1张二串一、翻倍=过、4元；单关不默认。已被4.90覆盖。
-
-# football-predict-v17 sync stamp
-synced_at: 2026-10-22 09:15:00
-version_note: V17.4.88 伤停已核口径（亲爱的问「写到记忆里和写到skill哪个强」→选写进skill·冻结期修错）：伤停标已核只认本场缺阵名单/官方消息/正式首发；上一场没首发=待证；预计首发与缺阵打架两边都写待证。依据10-21 010诺伊尔误判缺阵。不加lint。SKILL+取证速查+01a模板+防偷懒+使用+README+lint文案。
-
-# football-predict-v17 sync stamp
-synced_at: 2026-10-21 19:40:00
-version_note: V17.4.87 账本单关放行（亲爱的点名「改 skill 到 V17.4.87，今晚出 4 元拜仁胜」）：资金走 @数据/账本.md；每晚≤1张单关、SP≥2.0、我估≥40%取最高格、≤4元、稳不放行；4.84 最少二串一与 4.85 CAUTION 复式对达标单关放行，不达标仍 ERROR。lint LEDGER_SINGLE_DAY=2026-10-21 + self-check single87。SKILL+防偷懒+使用+README+lint_draft。
-
-# football-predict-v17 sync stamp
-synced_at: 2026-10-20 20:00:00
-version_note: V17.4.86 候选三页必开（亲爱的问「考虑踢球风格了吗？需要写进skill吗」→选只改取证）：票面候选认真拆必开捷报教练分析/裁判分析/捷报猫（ego落_raw/style），01a写【三页取证】；捷报猫AI生成只摘事实标已核/待证；风格判断不加闸。lint STYLE_FETCH_DAY=2026-10-21 WARN + self-check。SKILL+取证速查+01a模板+防偷懒+使用+README+lint_draft。（注：上条 20:05 为估写时间戳）
-
-# football-predict-v17 sync stamp
-synced_at: 2026-10-20 20:05:00
-version_note: V17.4.85 每路翻倍（亲爱的点名「赚的超不过本金还有意思吗」→选翻倍版）：每张票每条命中路返还≥2倍本金（翻倍=过），取代稳>本金/博乘积≥4；CAUTION场可进非稳票但须复式罩冷门点名结果。lint DOUBLE_DAY=2026-10-21 ERROR + self-check。SKILL+output-template+防偷懒+使用+README+lint_draft。
-
-# football-predict-v17 sync stamp
-synced_at: 2026-10-20 19:58:00
-version_note: V17.4.84 修订2（亲爱的点名「出的单子也可以买复式 12元的资金每天 玩法不限」）：每天资金默认12元（上限），形态自配、复式可买；原16元8+4+2+2默认作废。SKILL+output-template+防偷懒+使用+README+lint 文案。
-
-# football-predict-v17 sync stamp
-synced_at: 2026-10-20 19:50:00
-version_note: V17.4.84 修订（亲爱的改口「每张票最少两场串一起」→选至少两场）：撤「每张≤2场」上限，改为每张≥2场禁单关（lint ERROR），串数不封顶、默认优先两场。
-
-# football-predict-v17 sync stamp
-synced_at: 2026-10-20 19:40:00
-version_note: V17.4.84 二串一封顶+玩法不限（亲爱的点名·「票面最多二串一，玩法不限，没有必要锁定玩法，稳可以赚钱就行」）：每张票≤2场；稳/博/大博玩法限定作废（胜+平复式可进、大博比分不再WARN）；稳只须命中返还>本金（乘积≥2.5作废）；其余稳闸/胆分散/同场禁串不动。lint PLAY_FREE_DAY=2026-10-21 + self-check。SKILL+防偷懒+使用+README+output-template+lint_draft。
-
-# football-predict-v17 sync stamp
-synced_at: 2026-10-20 19:25:00
-version_note: V17.4.83 市场漏只记账（亲爱的点名·「算不过体彩市场，准确率高就行；5点门槛过不了几场」·改）：4.82 剔出候选/没漏空仓作废；选场回准确率；【市场漏】照写不挡票（缺行 ERROR，没边 WARN）；我估开赛前写死；30场复查没用就删。SKILL+防偷懒+使用+README+output-template+01a+lint_draft。
-
-# football-predict-v17 sync stamp
-synced_at: 2026-10-20 17:40:00
-version_note: V17.4.82 候选须市场漏（亲爱的点名·「是不是挑选比赛的问题」·听你的改）：四日候选7/10为客热锁客中4/7≈市场隐含；每个票面候选须【市场漏】押/隐含/我估/漏，我估−隐含≥5，公开伤停不算漏，写不出剔=没漏。lint MARKET_EDGE_DAY=2026-10-21 ERROR(+伤停漏 WARN) + self-check。SKILL+防偷懒+使用+README+output-template+01a+lint_draft。
-
-# football-predict-v17 sync stamp
-synced_at: 2026-10-20 10:20:00
-version_note: V17.4.81 没边空仓+押客禁胆+排主胜须主场（亲爱的点名·「改」·四日对比）：非空仓须账本=过，盖不住→空仓弃因=没边；锁客/客胜/让负最多进1张票；排除=主胜须主场=挡得住。lint EDGE_HUB_DAY=2026-10-20 ERROR + self-check。SKILL+防偷懒+使用+README+output-template+01a+lint_draft。
-
-# football-predict-v17 sync stamp
-synced_at: 2026-10-20 09:45:00
-version_note: V17.4.80 胆分散+强弱对位（亲爱的点名·10-19 蒙扎4-0共同胆穿）：低结构(draw_priority)场最多进1张票；认真拆排主胜/客胜须【强弱对位】被排方强项×对方弱项打得到=否，打得到禁排。lint HUB_PAIR_DAY=2026-10-20 ERROR + self-check。SKILL+防偷懒+使用+README+output-template+01a模板+lint_draft。
-
-# football-predict-v17 sync stamp
-synced_at: 2026-10-19 10:55:00
-version_note: V17.4.79 票面稳腿硬闸（亲爱的点名·听你的·周末复盘）：CAUTION/弱置信禁稳；客热锁客/客胜/让负禁进稳第二腿；让负进稳须净胜档中胜/屠杀或比分篮客净≥2。lint TICKET_STABLE_DAY=2026-10-19。SKILL+防偷懒+使用+output-template+lint_draft。
-
-# football-predict-v17 sync stamp
-synced_at: 2026-10-16 14:05:00
-version_note: V17.4.78 补钉：使用.md 升版并写入「下载后配合什么用」（宿主+日夹+直接请求+ego+lint）；sync 将使用.md 拷进 Cursor/Agents skill；README 跟版；SKILL 按需读表加使用.md。
-
-# football-predict-v17 sync stamp
-synced_at: 2026-10-16 11:55:00
-version_note: V17.4.78 取证通道（亲爱的点名·接口优先）：analysisJs+detail 直接请求落盘；ego 补列表 SPF 与教练/裁判/猫；REA 兜底。取证速查重写+SKILL+防偷懒+01a+output-template；lint FETCH_CHANNEL_DAY=2026-10-16 WARN。
-
-# football-predict-v17 sync stamp
-synced_at: 2026-10-16 09:35:00
-version_note: V17.4.77 比分篮执行（亲爱的点名·听你的A+B）：锁*/深让可锁/屠杀档已装箱须含净胜≥3格；票面默认少买精确比分（大博优先让球/进球，比分仅尖可选）。lint SCORE_PACK_DAY=2026-10-16 WARN + 大博比分 WARN。SKILL+output-template+防偷懒+lint_draft。
-
-# football-predict-v17 sync stamp
-synced_at: 2026-10-15 18:05:00
-version_note: V17.4.76 票面纠错（亲爱的点名）：博/稳/大博过关默认跨场（禁同场两腿）；稳让胜(主-N)须主推净胜≥N+1；lint TICKET_CROSS_DAY=2026-10-15。SKILL+output-template+防偷懒+lint_draft。
-
-# football-predict-v17 sync stamp
-synced_at: 2026-10-15 15:35:00
-version_note: V17.4.75 教练/裁判/捷报猫可采（亲爱的点名）：认真拆允许且建议开教练分析（风格/轮换）、裁判分析（尺度→走向/进球辅证）、捷报猫（伤停/风格旁证）；仍禁把页内荐单/AI/看好某结果焊锁*。取证速查辅扫表+SKILL+防偷懒+output-template。
+version_note: V17.4.112 捷报主情报+竞彩补SP；硬序按场推进；票面带序号。

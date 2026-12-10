@@ -1,40 +1,60 @@
 #!/usr/bin/env python3
-"""瘦身后自检：lint 查的【标记】与 SKILL 指向的文件都必须在包内可找到。"""
-import pathlib
-import re
+"""现行 skill 包自检：源仓与 skills/football-predict-v17 一致；无废文件。"""
+from __future__ import annotations
+
 import sys
+from pathlib import Path
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-LEGACY = {"【(?:让球稳健推荐|让球胜平负单选)】", "【方向三步】", "【比分推荐.*?】", "【让球胜平负单选】"}
-FIELDS = ["交卷模式=", "初盘=", "冻排=", "情报档=", "排除=", "质疑=", "弱置信=", "对照盘口修订=",
-          "λ校准=", "λ区间=", "区间依据=", "保守P=", "出票通道=", "预算=", "席=", "买=", "盘口=", "荐="]
-
-skill = (ROOT / "SKILL.md").read_text()
-pack = skill + (ROOT / "output-template.md").read_text()
-pack += "".join(p.read_text() for p in (ROOT / "references").glob("*.md"))
-lint = (ROOT / "scripts/lint_draft.py").read_text()
-
-errors = [f"marker missing: {t}" for t in sorted(set(re.findall(r"【[^】\\\s]{1,20}】", lint)) - LEGACY)
-          if t not in pack]
-errors += [f"field missing in SKILL: {f}" for f in FIELDS if f not in skill]
-for ref in set(re.findall(r"`((?:references|scripts|rules)/[^`\s]+)`", skill)):
-    if not (ROOT / ref).exists():
-        errors.append(f"broken ref: {ref}")
-
+ROOT = Path(__file__).resolve().parent.parent
 PKG = ROOT / "skills" / "football-predict-v17"
-for name in ("SKILL.md", "使用.md", "output-template.md", "防偷懒.md", "SYNC_STAMP.txt"):
-    source, packaged = ROOT / name, PKG / name
-    if not packaged.is_file() or source.read_bytes() != packaged.read_bytes():
-        errors.append(f"pack mismatch: {name}")
-for source in (ROOT / "references").rglob("*"):
-    if source.is_file() and source.suffix not in (".pyc",):
+
+CURRENT_SCRIPTS = [
+    "structure_gate.py",
+    "probability_model.py",
+    "conservative_probability.py",
+    "lambda_sheet.py",
+    "pick_2chuan1.py",
+    "score_ledger_lite.py",
+    "market_parlay.py",
+]
+DEAD = [
+    "references/版本史.md",
+    "references/专闸详表.md",
+    "references/投注分析专家_人设提示词.txt",
+    "scripts/lint_draft.py",
+    "scripts/audit_delivery.py",
+    "scripts/score_ledger.py",
+]
+CORE = ["SKILL.md", "使用.md", "output-template.md", "防偷懒.md", "SYNC_STAMP.txt"]
+
+
+def main() -> int:
+    errors: list[str] = []
+    for name in CORE:
+        source, packaged = ROOT / name, PKG / name
+        if not packaged.is_file() or source.read_bytes() != packaged.read_bytes():
+            errors.append(f"pack mismatch: {name}")
+    for source in (ROOT / "references").rglob("*"):
+        if not source.is_file() or source.suffix == ".pyc":
+            continue
         packaged = PKG / "references" / source.relative_to(ROOT / "references")
         if not packaged.is_file() or source.read_bytes() != packaged.read_bytes():
             errors.append(f"pack mismatch: references/{source.relative_to(ROOT / 'references')}")
-for name in ("lint_draft.py", "lint_execution.py", "check_day.py", "structure_gate.py", "deep_away_trap.py", "gen_rma_detail_table.py", "audit_delivery.py", "probability_model.py", "conservative_probability.py", "score_ledger.py"):
-    source, packaged = ROOT / "scripts" / name, PKG / "scripts" / name
-    if not packaged.is_file() or source.read_bytes() != packaged.read_bytes():
-        errors.append(f"pack mismatch: scripts/{name}")
+    for name in CURRENT_SCRIPTS:
+        source, packaged = ROOT / "scripts" / name, PKG / "scripts" / name
+        if not packaged.is_file() or source.read_bytes() != packaged.read_bytes():
+            errors.append(f"pack mismatch: scripts/{name}")
+    for rel in DEAD:
+        if (ROOT / rel).exists():
+            errors.append(f"dead still in root: {rel}")
+        if (PKG / rel).exists():
+            errors.append(f"dead still in pack: {rel}")
+    for ref in ("references/取证速查.md", "references/p_model手算.txt", "references/lambda工作表.md"):
+        if not (ROOT / ref).is_file():
+            errors.append(f"missing: {ref}")
+    print("\n".join(errors) or "OK")
+    return 1 if errors else 0
 
-print("\n".join(errors) or "OK")
-sys.exit(1 if errors else 0)
+
+if __name__ == "__main__":
+    sys.exit(main())
