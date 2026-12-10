@@ -1,4 +1,16 @@
 # football-predict-v17 sync stamp
+synced_at: 2026-12-10 19:11:50
+version_note: V17.4.114 单关闸（亲爱的点名提命中）：锁向非镜像+单关形四格；玩法优先进球双档→半全场同边→比分同向篮；核对仅显示单关；一天0～1场。含4.113废稿清理一并上传。
+
+# football-predict-v17 sync stamp
+synced_at: 2026-12-10 18:59:16
+version_note: V17.4.113 删废过程稿字样与死文件（亲爱的点名防幻觉）：现行正文不再提已废旁稿；删01a模板/票面校验/外部启动卡/球赛预测框架V18；交卷只写01+账本。
+
+# football-predict-v17 sync stamp
+synced_at: 2026-12-10 18:55:24
+version_note: V17.4.112 捋顺数据源矛盾（亲爱的点名）：捷报主情报+竞彩补SP；开始今天的硬序按场推进；废止取证速查必_raw/必01a/必三页；票面带序号。SKILL+使用+防偷懒+取证速查+output-template+版本史+日夹rule。
+
+# football-predict-v17 sync stamp
 synced_at: 2026-12-09 11:02:56
 version_note: V17.4.111 禁共胆双买（亲爱的点名·听你的·改skill同步后上传）：研究票与市场票重叠腿禁止两张都买；处置=只留研究|只留市场；默认留研究；点名求中才留市场。覆盖 4.110 默认两票都留。SKILL+output-template+防偷懒+使用+版本史。
 

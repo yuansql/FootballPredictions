@@ -22,8 +22,6 @@ done
 mkdir -p "$REF" "$REF/rules" "$PKG/scripts"
 
 FILES=(
-  外部模型启动卡.txt
-  球赛预测框架.txt
   p_model手算.txt
   投注分析专家_人设提示词.txt
   小联赛数据.txt
@@ -85,13 +83,17 @@ sync_local_skill() {
   for s in "${SCRIPTS[@]}"; do
     cp "$PKG/scripts/$s" "$dest/scripts/$s"
   done
-  # 清理下游已废除的脚本，避免幽灵文件
+  # 清理下游已废除的脚本/过程稿，避免幽灵文件幻觉
   rm -f "$dest/scripts/backtest_structure_gate.py" \
         "$dest/scripts/clause_heatmap.py" \
         "$dest/scripts/score_geometry.py" \
         "$dest/scripts/intelligence_checklist.py" \
         "$dest/scripts/red_flag_scanner.py" \
-        "$dest/references/trap_confirmation_template.md"
+        "$dest/references/trap_confirmation_template.md" \
+        "$dest/references/01a-认真拆模板.md" \
+        "$dest/references/票面校验.md" \
+        "$dest/references/外部模型启动卡.txt" \
+        "$dest/references/球赛预测框架.txt"
 }
 
 if [[ "$LOCAL" -eq 1 ]]; then
