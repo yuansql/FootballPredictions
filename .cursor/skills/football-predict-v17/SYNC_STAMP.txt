@@ -1,4 +1,8 @@
 # football-predict-v17 sync stamp
+synced_at: 2026-12-10 19:50:00
+version_note: V17.4.118 执行硬化（全力最优解）：λ可复算闸（样本身均→lambda_sheet/标无工作表）；analysisJs全场[8][9]/半场[10]钉死；排雷不改方向；主读SKILL+按需深读。
+
+# football-predict-v17 sync stamp
 synced_at: 2026-12-10 19:45:00
 version_note: V17.4.117 交卷模版并进 SKILL 第六节（亲爱的点名）；删除 output-template.md，执行只读 SKILL。
 

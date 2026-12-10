@@ -71,3 +71,5 @@ python3 scripts/lambda_sheet.py --league-home 1.35 --league-away 1.05 \
 ```
 
 输出 λ_H、λ_A、λ区间，并直接给出可粘贴的 `conservative_probability.py` 命令。工作表输入必须在正文保留一行分解：`基准=｜攻防=｜修正=｜收缩=`，让任何读者能复算。
+
+**V17.4.118**：`攻防=` 须能回溯到样本身均进失（含 n）；没有进失样本不得填写 att/def 后冒充本表。降级写 `区间依据=无工作表`。
