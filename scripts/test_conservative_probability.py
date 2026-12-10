@@ -87,12 +87,9 @@ class ConservativeProbabilityTests(unittest.TestCase):
         for cons, want in zip(wide, narrow):
             self.assertLessEqual(cons, want + 1e-12)
 
-    def test_joint_conservative_applies_rho(self):
+    def test_joint_conservative_independent_product(self):
         self.assertAlmostEqual(joint_conservative((0.5, 0.4)), 0.2)
-        self.assertAlmostEqual(joint_conservative((0.5, 0.4), rho=0.85), 0.17)
-        for bad in (0, -0.1, 1.2):
-            with self.assertRaises(ValueError):
-                joint_conservative((0.5, 0.4), rho=bad)
+        self.assertAlmostEqual(joint_conservative((0.5, 0.4, 0.5)), 0.1)
         with self.assertRaises(ValueError):
             joint_conservative((0.5, 1.4))
 

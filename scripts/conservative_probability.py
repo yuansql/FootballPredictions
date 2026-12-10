@@ -87,22 +87,15 @@ def conservative_top_scores(model, limit=3):
     return tuple(sorted(cells, key=lambda item: item[2], reverse=True)[:limit])
 
 
-def joint_conservative(probabilities, rho=1.0):
-    """多腿联合保守概率 = 独立乘积 × ρ。
-
-    ρ 是相关性折扣，必须由 tickets-ledger 标定；未标定时调用方须显式标注，
-    不得把猜测值伪装成估计结果。
-    """
-    rho = float(rho)
-    if not 0 < rho <= 1:
-        raise ValueError('ρ 须在 (0,1]；大于 1 不是保守调整')
+def joint_conservative(probabilities):
+    """多腿联合保守概率 = 各腿独立乘积（不做相关性折扣）。"""
     product = 1.0
     for p in probabilities:
         p = float(p)
         if not 0 <= p <= 1:
             raise ValueError('概率须在 0..1')
         product *= p
-    return product * rho
+    return product
 
 
 def _parse_interval(text, name):

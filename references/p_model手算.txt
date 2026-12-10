@@ -31,7 +31,7 @@ P(X=k)=exp(-λ_H)λ_H^k/k!，Y 同理；基线假设 X、Y 独立。
 
 每侧从 0 扩展，过了分布峰值后继续，直到该侧尾部概率 <0.0001；不得固定只算 0～5。程序默认上限 30，达不到精度就报错。矩阵覆盖率须写出。
 
-P(i-j)=P(X=i)P(Y=j)。所有市场只用这一矩阵。现行脚本默认 Dixon–Coles ρ=−0.10（抬 0-0/1-1）；改 ρ 须时间外账本证明。
+P(i-j)=P(X=i)P(Y=j)。所有市场只用这一矩阵。Dixon–Coles ρ=−0.10（钉死；抬 0-0/1-1）。
 
 可调用 `scripts/probability_model.py`：score_matrix、result_probabilities、handicap_probabilities、total_goals_probabilities、top_scores。
 
@@ -71,7 +71,7 @@ python3 scripts/conservative_probability.py --lam-h 1.62 --lam-a 1.05 \
 
 角点法是否过保守，由 `pred-ledger.csv` + `scripts/score_ledger_lite.py` 回答，不得凭感觉放宽区间。
 
-多腿联合保守概率 = 独立乘积 × ρ。ρ 未标定写 `ρ=未标定`。
+多腿联合命中 / 联合保守命中 = 各腿概率独立乘积（不做相关性 ρ）。
 
 【玩法路由】只决定研究哪条价格线，不改 λ、不改矩阵：
 - 方向清 + 净胜清 → 让球/比分
