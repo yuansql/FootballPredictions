@@ -18,6 +18,7 @@ CURRENT_SCRIPTS = [
     "market_parlay.py",
 ]
 DEAD = [
+    "output-template.md",
     "references/版本史.md",
     "references/专闸详表.md",
     "references/投注分析专家_人设提示词.txt",
@@ -25,7 +26,7 @@ DEAD = [
     "scripts/audit_delivery.py",
     "scripts/score_ledger.py",
 ]
-CORE = ["SKILL.md", "使用.md", "output-template.md", "防偷懒.md", "SYNC_STAMP.txt"]
+CORE = ["SKILL.md", "使用.md", "防偷懒.md", "SYNC_STAMP.txt"]
 
 
 def main() -> int:

@@ -9,7 +9,7 @@
 - 日夹只交 `01-竞彩分析.md` + `pred-ledger.csv`。
 - 复盘与校准为独立任务，不占用当场分析时间；短期 ROI 不代表概率准确。
 
-完整用法 → [使用.md](./使用.md) · 作业细则 → [SKILL.md](./SKILL.md) · 输出格式 → [output-template.md](./output-template.md)
+完整用法 → [使用.md](./使用.md) · 作业细则与交卷模版 → [SKILL.md](./SKILL.md)
 
 仓库：https://github.com/yuansql/FootballPredictions
 
@@ -28,7 +28,7 @@ bash scripts/sync-skill-bundle.sh
 openskills install yuansql/FootballPredictions
 ```
 
-外部模型分贴时只贴 `SKILL.md` 与 `output-template.md`；需要概率公式时再贴 `references/p_model手算.txt`。
+外部模型分贴时只贴 `SKILL.md`；需要概率公式时再贴 `references/p_model手算.txt`。
 
 ## 维护
 

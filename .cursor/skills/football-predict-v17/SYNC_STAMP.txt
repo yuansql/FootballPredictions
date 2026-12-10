@@ -1,4 +1,8 @@
 # football-predict-v17 sync stamp
+synced_at: 2026-12-10 19:45:00
+version_note: V17.4.117 交卷模版并进 SKILL 第六节（亲爱的点名）；删除 output-template.md，执行只读 SKILL。
+
+# football-predict-v17 sync stamp
 synced_at: 2026-12-10 19:35:00
 version_note: V17.4.116 删库防幻觉（亲爱的点名）：删版本史/专闸详表/V15.6 rules/人设提示词；根目录删 lint_draft·audit_delivery·旧 score_ledger 等废脚本；SYNC 只留现行 7 脚本+现行 references；历史以 git 为准。
 

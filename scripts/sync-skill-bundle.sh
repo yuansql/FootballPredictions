@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 同步框架到 skills/.../references + 本机 Cursor/Agents skill
 # 默认装本机；仅打包：--no-local
-# V17.4.116：只同步现行文件；废历史/废脚本不打包并下游删除
+# V17.4.117：交卷模版并进 SKILL；不再同步 output-template.md
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PKG="$ROOT/skills/football-predict-v17"
@@ -51,7 +51,6 @@ cp "$ROOT"/references/*.md "$REF/" 2>/dev/null || true
 
 # keep package skill body in sync with repo root working copies when present
 [[ -f "$ROOT/SKILL.md" ]] && cp "$ROOT/SKILL.md" "$PKG/SKILL.md"
-[[ -f "$ROOT/output-template.md" ]] && cp "$ROOT/output-template.md" "$PKG/output-template.md"
 [[ -f "$ROOT/防偷懒.md" ]] && cp "$ROOT/防偷懒.md" "$PKG/防偷懒.md"
 [[ -f "$ROOT/使用.md" ]] && cp "$ROOT/使用.md" "$PKG/使用.md"
 [[ -f "$ROOT/SYNC_STAMP.txt" ]] && cp "$ROOT/SYNC_STAMP.txt" "$PKG/SYNC_STAMP.txt"
@@ -65,6 +64,7 @@ purge_dead() {
   local dest="$1"
   rm -rf "$dest/references/rules" "$dest/rules"
   rm -f \
+    "$dest/output-template.md" \
     "$dest/references/版本史.md" \
     "$dest/references/专闸详表.md" \
     "$dest/references/投注分析专家_人设提示词.txt" \
@@ -97,7 +97,7 @@ purge_dead "$PKG"
 sync_local_skill() {
   local dest="$1"
   mkdir -p "$dest" "$dest/scripts" "$dest/references"
-  cp "$PKG/SKILL.md" "$PKG/output-template.md" "$dest/"
+  cp "$PKG/SKILL.md" "$dest/"
   [[ -f "$PKG/防偷懒.md" ]] && cp "$PKG/防偷懒.md" "$dest/"
   [[ -f "$PKG/使用.md" ]] && cp "$PKG/使用.md" "$dest/"
   [[ -f "$PKG/SYNC_STAMP.txt" ]] && cp "$PKG/SYNC_STAMP.txt" "$dest/"
