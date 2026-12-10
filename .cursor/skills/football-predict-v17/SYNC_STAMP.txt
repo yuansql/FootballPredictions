@@ -1,4 +1,8 @@
 # football-predict-v17 sync stamp
+synced_at: 2026-12-10 20:10:00
+version_note: V17.4.120 收飘：样本纳入/剔除钉死；欧战默认Lg表；不败带宽；修正逐项点名；score_ledger 跳过坏 score。
+
+# football-predict-v17 sync stamp
 synced_at: 2026-12-10 20:05:00
 version_note: V17.4.119 废止排雷：账本有雷热门胜60%>无雷45%，不升闸、不再必填；伤停写进分析即可。
 

@@ -22,13 +22,28 @@ from probability_model import brier_score, log_loss  # noqa: E402
 HANDICAP_RESULT = {'让胜': 0, '让平': 1, '让负': 2}
 
 
+def parse_score(score):
+    """Return (home, away) ints or None if not a FT score like 2-1."""
+    s = (score or '').strip()
+    m = re.fullmatch(r'(\d+)\s*[-:：]\s*(\d+)', s)
+    if not m:
+        return None
+    return int(m.group(1)), int(m.group(2))
+
+
 def outcome_index(score):
-    home, away = (int(x) for x in score.strip().split('-'))
+    parsed = parse_score(score)
+    if not parsed:
+        raise ValueError(f'无法解析 score={score!r}')
+    home, away = parsed
     return 0 if home > away else 1 if home == away else 2
 
 
 def pick_won(pick, score):
-    home, away = (int(x) for x in score.strip().split('-'))
+    parsed = parse_score(score)
+    if not parsed:
+        raise ValueError(f'无法解析 score={score!r}')
+    home, away = parsed
     if pick in ('主胜', '平', '客胜'):
         return outcome_index(score) == {'主胜': 0, '平': 1, '客胜': 2}[pick]
     if pick.startswith('让'):
@@ -45,7 +60,10 @@ SPF_LABEL = {'主胜': 0, '主': 0, '平': 1, '客胜': 2, '客': 2}
 
 def market_leg(pick, sps, score):
     """求中奖票腿：pick=客胜 / 主+平 / 2球+3球，sps=1.31 或 1.18/5.35 → (注数, 命中SP或None)。"""
-    home, away = (int(x) for x in score.strip().split('-'))
+    parsed = parse_score(score)
+    if not parsed:
+        raise ValueError(f'无法解析 score={score!r}')
+    home, away = parsed
     opts = re.split(r'(?<=球)\+', pick) if pick.endswith('球') else pick.split('+')
     sps = [float(s) for s in sps.split('/')]
     if len(opts) != len(sps):
@@ -65,7 +83,8 @@ def load(paths):
     for path in paths:
         with open(path, newline='', encoding='utf-8-sig') as fh:
             rows.extend(csv.DictReader(fh))
-    all_scored = [r for r in rows if (r.get('score') or '').strip()]
+    # score 必须是可解析比分；误把 note 写进 score 的行跳过
+    all_scored = [r for r in rows if parse_score(r.get('score'))]
     return all_scored, [r for r in all_scored if (r.get('pH') or '').strip()]
 
 
@@ -108,7 +127,11 @@ def report_market_ticket(all_scored):
         if len(legs) != 2:
             print(f'{date} 求中奖票腿数={len(legs)}，不是二串一，跳过')
             continue
-        (na, sa), (nb, sb) = (market_leg(r['mkt_pick'].strip(), r['mkt_sp'], r['score']) for r in legs)
+        try:
+            (na, sa), (nb, sb) = (market_leg(r['mkt_pick'].strip(), r['mkt_sp'], r['score']) for r in legs)
+        except (TypeError, ValueError) as exc:
+            print(f'{date} 求中奖票无法计分：{exc}')
+            continue
         ok = sa is not None and sb is not None
         days += 1
         won += ok
