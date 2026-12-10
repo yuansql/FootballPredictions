@@ -38,7 +38,7 @@ def test_uncertainty_widens_interval():
 
 
 def test_invalid_inputs_fail():
-    assert run(*BASE, '--adj-h', '1.5').returncode != 0
+    assert run(*BASE, '--adj-h', '0.95').returncode != 0  # adj 已废止
     assert run(*BASE, '--att-h', '0').returncode != 0
     assert run(*BASE, '--league-home', '-1').returncode != 0
 
