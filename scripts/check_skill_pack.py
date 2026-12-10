@@ -26,7 +26,7 @@ DEAD = [
     "scripts/audit_delivery.py",
     "scripts/score_ledger.py",
 ]
-CORE = ["SKILL.md", "使用.md", "防偷懒.md", "SYNC_STAMP.txt"]
+CORE = ["SKILL.md", "使用.md", "防偷懒.md"]
 
 
 def main() -> int:

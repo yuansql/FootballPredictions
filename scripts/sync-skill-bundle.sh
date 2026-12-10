@@ -50,7 +50,6 @@ cp "$ROOT"/references/*.md "$REF/" 2>/dev/null || true
 [[ -f "$ROOT/SKILL.md" ]] && cp "$ROOT/SKILL.md" "$PKG/SKILL.md"
 [[ -f "$ROOT/防偷懒.md" ]] && cp "$ROOT/防偷懒.md" "$PKG/防偷懒.md"
 [[ -f "$ROOT/使用.md" ]] && cp "$ROOT/使用.md" "$PKG/使用.md"
-[[ -f "$ROOT/SYNC_STAMP.txt" ]] && cp "$ROOT/SYNC_STAMP.txt" "$PKG/SYNC_STAMP.txt"
 
 SCRIPTS=(structure_gate.py probability_model.py conservative_probability.py lambda_sheet.py pick_2chuan1.py score_ledger_lite.py market_parlay.py)
 for s in "${SCRIPTS[@]}"; do
@@ -97,7 +96,6 @@ sync_local_skill() {
   cp "$PKG/SKILL.md" "$dest/"
   [[ -f "$PKG/防偷懒.md" ]] && cp "$PKG/防偷懒.md" "$dest/"
   [[ -f "$PKG/使用.md" ]] && cp "$PKG/使用.md" "$dest/"
-  [[ -f "$PKG/SYNC_STAMP.txt" ]] && cp "$PKG/SYNC_STAMP.txt" "$dest/"
   # 先清空 references 再拷，避免旧幽灵残留
   rm -rf "$dest/references"
   mkdir -p "$dest/references"
