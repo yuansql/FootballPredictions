@@ -23,9 +23,6 @@ mkdir -p "$REF" "$PKG/scripts"
 
 FILES=(
   p_model手算.txt
-  小联赛数据.txt
-  五大联赛分析.txt
-  世界杯.txt
   完整样例_体彩默认.txt
 )
 

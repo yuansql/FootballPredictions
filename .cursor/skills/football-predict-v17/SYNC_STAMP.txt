@@ -1,4 +1,12 @@
 # football-predict-v17 sync stamp
+synced_at: 2026-12-10 20:20:00
+version_note: V17.4.122b 再删未引用 V18 残页（五大联赛/世界杯）；sync 清单只留现行 txt。
+
+# football-predict-v17 sync stamp
+synced_at: 2026-12-10 20:18:00
+version_note: V17.4.122 清残渣：p_model手算 k 与工作表对齐；删未引用小联赛数据.txt。
+
+# football-predict-v17 sync stamp
 synced_at: 2026-12-10 20:15:00
 version_note: V17.4.121 删死债：多腿ρ未标定、混合市场先验空话；k=5与DC ρ=-0.10钉死。
 
