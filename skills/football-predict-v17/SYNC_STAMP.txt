@@ -1,4 +1,8 @@
 # football-predict-v17 sync stamp
+synced_at: 2026-12-10 20:05:00
+version_note: V17.4.119 废止排雷：账本有雷热门胜60%>无雷45%，不升闸、不再必填；伤停写进分析即可。
+
+# football-predict-v17 sync stamp
 synced_at: 2026-12-10 19:50:00
 version_note: V17.4.118 执行硬化（全力最优解）：λ可复算闸（样本身均→lambda_sheet/标无工作表）；analysisJs全场[8][9]/半场[10]钉死；排雷不改方向；主读SKILL+按需深读。
 

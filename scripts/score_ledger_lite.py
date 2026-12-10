@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""一行账本打分器：读 pred-ledger.csv，输出累计校准指标、研究二串一/求中奖票真实中奖率与排雷对比。
+"""一行账本打分器：读 pred-ledger.csv，输出累计校准指标、研究二串一/求中奖票真实中奖率。
 
 账本列：date,match,lam_h,lam_a,pH,pD,pA,consH,consD,consA,direction,pick,sp_taken,ev,cons_ev,ticket,score,note
   [,mkt_pH,mkt_pD,mkt_pA,veto,mkt_pick,mkt_sp]
@@ -117,22 +117,6 @@ def report_market_ticket(all_scored):
     if days:
         print(f'求中奖票真实中奖={won}/{days}（{won / days * 100:.0f}%）｜本金={staked:.0f} '
               f'返还={returned:.2f}｜ROI={(returned - staked) / staked * 100:+.1f}%')
-
-    flagged, clean = [0, 0], [0, 0]
-    for r in all_scored:
-        veto = (r.get('veto') or '').strip()
-        if not veto or not (r.get('mkt_pH') or '').strip():
-            continue
-        fav = '主胜' if float(r['mkt_pH']) >= float(r['mkt_pA']) else '客胜'
-        bucket = clean if veto == '无' else flagged
-        bucket[0] += 1
-        bucket[1] += pick_won(fav, r['score'])
-    if flagged[0] or clean[0]:
-        def rate(b):
-            return f'{b[1]}/{b[0]}' + (f'（{b[1] / b[0] * 100:.0f}%）' if b[0] else '')
-        print(f'排雷：有雷场热门胜={rate(flagged)}｜无雷场热门胜={rate(clean)}'
-              f'（合计<30 只看不改规则）')
-
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
