@@ -23,7 +23,6 @@ mkdir -p "$REF" "$PKG/scripts"
 
 FILES=(
   p_model手算.txt
-  完整样例_体彩默认.txt
 )
 
 cd "$ROOT"
