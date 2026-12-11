@@ -1,23 +1,24 @@
 #!/usr/bin/env python3
-"""研究二串一组票器（V17.4.109）。
+"""研究二串一组票器（V17.4.126）。
 
 从当日研究候选里枚举跨场组合，输出「合计 SP≥2.00 且联合命中最高」的一组。
 
 输入 CSV（utf-8，含表头）：
-  match,option,sp,p_model[,cons_p]
+  match,option,sp,p_model,direction[,cons_p]
 示例：
-  热刺vs富勒姆,平,3.61,0.350,0.301
+  周四001马赛vs塞尔塔,主胜,1.80,0.618,锁主,0.479
 
 规则：
-  1. 两腿必须来自不同场次；
-  2. 合计 SP = sp1×sp2 须 ≥ 2.00（最低翻倍，可用 --min-sp 改）；
-  3. 默认按 p_model1×p_model2（联合点估计命中）最高排序；
+  1. **方向硬闸（V17.4.126）**：仅 `锁主|锁客|锁平` 可进；`主不败|客不败|观望` 剔除。
+     缺 direction 列 → 报错（禁止无方向喂入）。锁腿不足 2 → 研究票空仓。
+  2. 两腿必须来自不同场次；
+  3. 合计 SP = sp1×sp2 须 ≥ 2.00（最低翻倍，可用 --min-sp 改）；
+  4. 默认按 p_model1×p_model2（联合点估计命中）最高排序；
      --rank cons 时改按 cons_p 乘积（旧口径，偏保守）。
-  4. EV / 保守 EV 只打印记账，**不作空仓闸**（V17.4.109；废止 4.102/4.103 的保守 EV 否决）。
+  5. EV / 保守 EV 只打印记账，**不作空仓闸**（V17.4.109）。
 
-候选须由宿主按 SKILL V17.4.110 **取格规则**筛好再喂：每场最多 1 行；
-观望不进；有倾向用倾向；否则允许集内 p_model 最高。本脚本不解析方向。
-求中奖市场票仍用 scripts/market_parlay.py，两者不可混算；共胆由宿主按 V17.4.111 禁双买并写处置（默认只留研究票）。
+宿主取格须与 SKILL 一致：不败/观望写 `组票候选=不进`（账本仍可 pick+ticket=否）。
+求中奖市场票仍用 scripts/market_parlay.py；共胆按 V17.4.111 禁双买（默认只留研究票）。
 """
 from __future__ import annotations
 
@@ -27,11 +28,21 @@ import itertools
 import sys
 from pathlib import Path
 
+LOCK_DIRS = frozenset({'锁主', '锁客', '锁平'})
+
 
 def load_options(path: Path):
     rows = []
+    skipped = []
     with open(path, newline='', encoding='utf-8-sig') as fh:
-        for row in csv.DictReader(fh):
+        reader = csv.DictReader(fh)
+        if not reader.fieldnames or 'direction' not in reader.fieldnames:
+            raise ValueError('候选 CSV 必须含 direction 列（锁主|锁客|锁平）')
+        for row in reader:
+            direction = (row.get('direction') or '').strip()
+            if direction not in LOCK_DIRS:
+                skipped.append(f"{row.get('match', '?')}·{direction or '空'}")
+                continue
             sp = float(row['sp'])
             p_model = float(row['p_model'])
             if sp <= 1 or not 0 < p_model <= 1:
@@ -45,9 +56,15 @@ def load_options(path: Path):
                 'sp': sp,
                 'p_model': p_model,
                 'cons_p': cons_p,
+                'direction': direction,
             })
+    if skipped:
+        print(f'方向硬闸剔除（非锁）：{", ".join(skipped)}')
     if len(rows) < 2:
-        raise ValueError('候选少于 2 个，无法组二串一')
+        raise ValueError(
+            f'锁向候选不足 2 个（当前 {len(rows)}），研究二串一=空仓'
+            '（V17.4.126：仅锁主|锁客|锁平可进）'
+        )
     return rows
 
 
@@ -75,7 +92,6 @@ def best_combo(rows, min_sp=2.0, rank='model'):
         })
     if rank == 'cons':
         def key(c):
-            # 无 cons 的组合沉底
             return (c['joint_cons'] is not None, c['joint_cons'] or 0.0)
     else:
         def key(c):
@@ -85,14 +101,23 @@ def best_combo(rows, min_sp=2.0, rank='model'):
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('csv', type=Path, help='候选选项 CSV')
+    p.add_argument('csv', type=Path, help='候选选项 CSV（须含 direction）')
     p.add_argument('--min-sp', type=float, default=2.0, help='最低合计 SP，默认 2.00')
     p.add_argument('--top', type=int, default=5, help='展示前 N 组')
     p.add_argument('--rank', choices=('model', 'cons'), default='model',
                    help='排序键：model=联合 p_model（默认）；cons=联合保守 P')
     args = p.parse_args(argv)
 
-    rows = load_options(args.csv)
+    try:
+        rows = load_options(args.csv)
+    except ValueError as exc:
+        msg = str(exc)
+        if '空仓' in msg:
+            print(msg)
+            return 1
+        print(f'错误：{msg}', file=sys.stderr)
+        return 2
+
     if args.rank == 'cons' and any(r['cons_p'] is None for r in rows):
         print('错误：--rank cons 要求每行都有 cons_p', file=sys.stderr)
         return 2
@@ -117,8 +142,8 @@ def main(argv=None) -> int:
               f"{cons_hit}｜EV={c['ev'] * 100:+.1f}%{cons_ev}")
 
     rank_name = '联合p_model最高' if args.rank == 'model' else '联合保守命中最高'
-    print(f"推荐组合=第1组｜规则=SP≥{args.min_sp:.2f}+{rank_name}"
-          f"（EV/保守EV只记账，不作闸｜V17.4.109）")
+    print(f"推荐组合=第1组｜规则=仅锁向+SP≥{args.min_sp:.2f}+{rank_name}"
+          f"（EV/保守EV只记账，不作闸｜V17.4.126）")
     return 0
 
 
