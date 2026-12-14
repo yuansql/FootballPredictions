@@ -18,7 +18,7 @@
   5. EV / 保守 EV 只打印记账，**不作空仓闸**（V17.4.109）。
 
 宿主取格须与 SKILL 一致：不败/观望写 `组票候选=不进`（账本仍可 pick+ticket=否）。
-求中奖市场票仍用 scripts/market_parlay.py；共胆按 V17.4.111 禁双买（默认只留研究票）。
+V17.4.127：只出研究票；市场对照/求中奖已废止。
 """
 from __future__ import annotations
 
