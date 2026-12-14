@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""研究二串一组票器（V17.4.126）。
+"""研究二串一组票器（V17.4.128）。
 
 从当日研究候选里枚举跨场组合，输出「合计 SP≥2.00 且联合命中最高」的一组。
 
@@ -7,28 +7,51 @@
   match,option,sp,p_model,direction[,cons_p]
 示例：
   周四001马赛vs塞尔塔,主胜,1.80,0.618,锁主,0.479
+  周四005某场,1球+2球,3.40/3.50,0.55,观望,0.42
 
 规则：
-  1. **方向硬闸（V17.4.126）**：仅 `锁主|锁客|锁平` 可进；`主不败|客不败|观望` 剔除。
-     缺 direction 列 → 报错（禁止无方向喂入）。锁腿不足 2 → 研究票空仓。
+  1. **候选硬闸（V17.4.128）**：
+     - `锁主|锁客|锁平` + 胜平负单选（主胜/平/客胜）；
+     - 或 `观望` + 小球双档 `0球+1球` / `1球+2球`（sp 用 `/` 写两档）。
+     - `主不败|客不败` 一律剔除。缺 direction → 报错。
   2. 两腿必须来自不同场次；
-  3. 合计 SP = sp1×sp2 须 ≥ 2.00（最低翻倍，可用 --min-sp 改）；
-  4. 默认按 p_model1×p_model2（联合点估计命中）最高排序；
-     --rank cons 时改按 cons_p 乘积（旧口径，偏保守）。
-  5. EV / 保守 EV 只打印记账，**不作空仓闸**（V17.4.109）。
+  3. 合计 SP：锁腿用单 SP；小球腿用两档 **较低** SP 与另一腿相乘，须 ≥ 2.00；
+     小球腿按 **2 注** 计本金（打印注明）。
+  4. 默认按 p_model 乘积最高排序；`--rank cons` 用 cons_p。
+  5. EV / 保守 EV 只记账，不作空仓闸。
 
-宿主取格须与 SKILL 一致：不败/观望写 `组票候选=不进`（账本仍可 pick+ticket=否）。
-V17.4.127：只出研究票；市场对照/求中奖已废止。
+宿主：打架场只能观望；小球须矩阵总分众数≤2 且保守分布不顶在 3+。
+V17.4.127：只出研究票；市场对照已废止。
 """
 from __future__ import annotations
 
 import argparse
 import csv
 import itertools
+import re
 import sys
 from pathlib import Path
 
 LOCK_DIRS = frozenset({'锁主', '锁客', '锁平'})
+SPF_OPTS = frozenset({'主胜', '平', '客胜'})
+SMALL_OPTS = frozenset({'0球+1球', '1球+2球'})
+
+
+def parse_sp_field(option: str, sp_raw: str):
+    """Return (display, min_sp, n_notes)."""
+    raw = (sp_raw or '').strip()
+    if option in SMALL_OPTS:
+        parts = [p.strip() for p in raw.split('/') if p.strip()]
+        if len(parts) != 2:
+            raise ValueError(f'小球腿 sp 须两档用/分隔，得到 {sp_raw!r}')
+        sps = [float(x) for x in parts]
+        if any(s <= 1 for s in sps):
+            raise ValueError(f'非法小球 SP：{sp_raw!r}')
+        return raw, min(sps), 2
+    sp = float(raw)
+    if sp <= 1:
+        raise ValueError(f'非法 SP：{sp_raw!r}')
+    return raw, sp, 1
 
 
 def load_options(path: Path):
@@ -37,33 +60,45 @@ def load_options(path: Path):
     with open(path, newline='', encoding='utf-8-sig') as fh:
         reader = csv.DictReader(fh)
         if not reader.fieldnames or 'direction' not in reader.fieldnames:
-            raise ValueError('候选 CSV 必须含 direction 列（锁主|锁客|锁平）')
+            raise ValueError('候选 CSV 必须含 direction 列')
         for row in reader:
             direction = (row.get('direction') or '').strip()
-            if direction not in LOCK_DIRS:
-                skipped.append(f"{row.get('match', '?')}·{direction or '空'}")
+            option = (row.get('option') or '').strip()
+            match = (row.get('match') or '?').strip()
+            ok = False
+            if direction in LOCK_DIRS and option in SPF_OPTS:
+                ok = True
+            elif direction == '观望' and option in SMALL_OPTS:
+                ok = True
+            if not ok:
+                skipped.append(f'{match}·{direction or "空"}/{option or "空"}')
                 continue
-            sp = float(row['sp'])
+            try:
+                sp_disp, sp_min, n_notes = parse_sp_field(option, row['sp'])
+            except ValueError as exc:
+                raise ValueError(f'{match}: {exc}') from exc
             p_model = float(row['p_model'])
-            if sp <= 1 or not 0 < p_model <= 1:
-                raise ValueError(f'非法行：{row}')
+            if not 0 < p_model <= 1:
+                raise ValueError(f'非法 p_model：{row}')
             cons_p = float(row['cons_p']) if (row.get('cons_p') or '').strip() else None
             if cons_p is not None and not 0 < cons_p <= 1:
                 raise ValueError(f'非法 cons_p：{row}')
             rows.append({
-                'match': row['match'].strip(),
-                'option': row['option'].strip(),
-                'sp': sp,
+                'match': match,
+                'option': option,
+                'sp': sp_min,
+                'sp_disp': sp_disp,
+                'n_notes': n_notes,
                 'p_model': p_model,
                 'cons_p': cons_p,
                 'direction': direction,
             })
     if skipped:
-        print(f'方向硬闸剔除（非锁）：{", ".join(skipped)}')
+        print(f'候选硬闸剔除：{", ".join(skipped)}')
     if len(rows) < 2:
         raise ValueError(
-            f'锁向候选不足 2 个（当前 {len(rows)}），研究二串一=空仓'
-            '（V17.4.126：仅锁主|锁客|锁平可进）'
+            f'合格候选不足 2 个（当前 {len(rows)}），研究二串一=空仓'
+            '（V17.4.128：锁向SPF 或 观望小球）'
         )
     return rows
 
@@ -82,11 +117,13 @@ def best_combo(rows, min_sp=2.0, rank='model'):
             if a['cons_p'] is not None and b['cons_p'] is not None
             else None
         )
+        stake_units = a['n_notes'] * b['n_notes']
         combos.append({
             'legs': (a, b),
             'total_sp': total_sp,
             'joint_model': joint_model,
             'joint_cons': joint_cons,
+            'stake_units': stake_units,
             'ev': joint_model * total_sp - 1,
             'cons_ev': (joint_cons * total_sp - 1) if joint_cons is not None else None,
         })
@@ -137,13 +174,14 @@ def main(argv=None) -> int:
             f"｜保守EV={c['cons_ev'] * 100:+.1f}%"
             if c['cons_ev'] is not None else ''
         )
-        print(f"#{i} {a['match']}·{a['option']}({a['sp']}) × {b['match']}·{b['option']}({b['sp']})")
-        print(f"   合计SP={c['total_sp']:.2f}｜联合命中(p_model)={c['joint_model'] * 100:.1f}%"
-              f"{cons_hit}｜EV={c['ev'] * 100:+.1f}%{cons_ev}")
+        stake = f"｜注数={c['stake_units']}（本金按{c['stake_units']}×单注）" if c['stake_units'] > 1 else ''
+        print(f"#{i} {a['match']}·{a['option']}({a['sp_disp']}) × {b['match']}·{b['option']}({b['sp_disp']})")
+        print(f"   合计SP≥{c['total_sp']:.2f}（按较低档）｜联合命中(p_model)={c['joint_model'] * 100:.1f}%"
+              f"{cons_hit}｜EV={c['ev'] * 100:+.1f}%{cons_ev}{stake}")
 
     rank_name = '联合p_model最高' if args.rank == 'model' else '联合保守命中最高'
-    print(f"推荐组合=第1组｜规则=仅锁向+SP≥{args.min_sp:.2f}+{rank_name}"
-          f"（EV/保守EV只记账，不作闸｜V17.4.126）")
+    print(f"推荐组合=第1组｜规则=锁向SPF或观望小球+SP≥{args.min_sp:.2f}+{rank_name}"
+          f"（EV/保守EV只记账，不作闸｜V17.4.128）")
     return 0
 
 
