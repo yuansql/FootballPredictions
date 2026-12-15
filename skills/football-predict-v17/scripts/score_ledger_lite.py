@@ -52,7 +52,38 @@ def pick_won(pick, score):
         adjusted = home + line - away
         idx = 0 if adjusted > 0 else 1 if adjusted == 0 else 2
         return idx == HANDICAP_RESULT[side]
+    if '球' in pick and '+' in pick:
+        # V17.4.128 观望小球：0球+1球 / 1球+2球
+        opts = re.split(r'(?<=球)\+', pick)
+        total = home + away
+        for opt in opts:
+            hit = total >= 7 if opt == '7+球' else total == int(opt[:-1])
+            if hit:
+                return True
+        return False
     raise ValueError(f'无法解析 pick={pick!r}')
+
+
+def research_leg(pick, sp_taken, score):
+    """研究票腿：SPF 单档或小球双档（sp 用 /）。→ (注数, 命中SP或None)。"""
+    pick = (pick or '').strip()
+    sps = [float(s) for s in str(sp_taken).split('/')]
+    if '球' in pick and '+' in pick:
+        opts = re.split(r'(?<=球)\+', pick)
+        if len(opts) != len(sps):
+            raise ValueError(f'pick={pick!r} 与 sp 档数不一致')
+        parsed = parse_score(score)
+        if not parsed:
+            raise ValueError(f'无法解析 score={score!r}')
+        total = parsed[0] + parsed[1]
+        for opt, sp in zip(opts, sps):
+            hit = total >= 7 if opt == '7+球' else total == int(opt[:-1])
+            if hit:
+                return len(opts), sp
+        return len(opts), None
+    if len(sps) != 1:
+        raise ValueError(f'SPF pick={pick!r} 不应多档 sp={sp_taken!r}')
+    return 1, (sps[0] if pick_won(pick, score) else None)
 
 
 SPF_LABEL = {'主胜': 0, '主': 0, '平': 1, '客胜': 2, '客': 2}
@@ -102,15 +133,18 @@ def report_research_ticket(all_scored):
             continue
         a, b = legs
         try:
-            sp_a, sp_b = float(a['sp_taken']), float(b['sp_taken'])
-            hit = pick_won(a['pick'].strip(), a['score']) and pick_won(b['pick'].strip(), b['score'])
+            (na, sa), (nb, sb) = (
+                research_leg(r['pick'], r['sp_taken'], r['score']) for r in (a, b)
+            )
         except (TypeError, ValueError) as exc:
             print(f'{date} 研究票无法计分：{exc}')
             continue
+        hit = sa is not None and sb is not None
         days += 1
         won += bool(hit)
-        staked += 2.0
-        returned += sp_a * sp_b * 2 if hit else 0.0
+        # 单注 2 元 × 各腿注数（小球腿 2 注）
+        staked += 2.0 * na * nb
+        returned += sa * sb * 2 if hit else 0.0
     if days:
         print(f'研究二串一真实中奖={won}/{days}（{won / days * 100:.0f}%）｜本金={staked:.0f} '
               f'返还={returned:.2f}｜ROI={(returned - staked) / staked * 100:+.1f}%')
