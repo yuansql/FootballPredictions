@@ -11,3 +11,4 @@ venv/
 .serena/
 .workbuddy/
 .box-agent-scratch/
+.cursor/

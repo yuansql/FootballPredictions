@@ -31,6 +31,7 @@ from typing import Tuple, Literal
 DRAW_PRIORITY_THRESHOLD = 0.10   # |P(主) - P(客)| < 10% → 平优先闸
 LOW_STRUCTURE_EPSILON = 0.15     # 传统低结构判定
 MIRROR_LAMBDA_THRESHOLD = 0.10   # λ 相对差 < 10% → 镜像场（V17.4.100）
+DRAW_TIE_PP = 1.0                # 胜与平相差 ≤1 个百分点 → 平贴禁锁（V17.4.131）
 
 # === 结构标签枚举 ===
 StructureTag = Literal["high_structure", "low_structure", "draw_priority"]
@@ -85,6 +86,41 @@ def mirror_gate(lam_h: float, lam_a: float) -> bool:
         return False
     rel = abs(lam_h - lam_a) / max(lam_h, lam_a)
     return rel < MIRROR_LAMBDA_THRESHOLD
+
+
+def probabilities_to_percent(p_h: float, p_d: float, p_a: float) -> tuple[float, float, float]:
+    """p_model 三项，合计约 1 或约 100。保留一位小数。不接受赔率。"""
+    vals = (float(p_h), float(p_d), float(p_a))
+    total = sum(vals)
+    if 0.9 <= total <= 1.1:
+        vals = tuple(v * 100.0 for v in vals)
+    elif not (90.0 <= total <= 110.0):
+        raise ValueError(
+            f"p_model must sum to ~1 or ~100, got {total:.4f} (do not pass SP)"
+        )
+    return tuple(round(v, 1) for v in vals)
+
+
+def draw_tie_gap(p_h: float, p_d: float, p_a: float, side: str) -> float:
+    """拟锁侧相对「胜 vs 平」的领先百分点。≤ DRAW_TIE_PP 则平贴。
+
+    锁主/锁客：该侧胜 − 平。锁平：平 − 较高一侧胜。
+    样本：钢巴 18.9/40.5/40.7 锁客 → 0.2。
+    """
+    h, d, a = probabilities_to_percent(p_h, p_d, p_a)
+    key = side.strip()
+    if key in ("主", "锁主", "主胜"):
+        return round(h - d, 1)
+    if key in ("客", "锁客", "客胜"):
+        return round(a - d, 1)
+    if key in ("平", "锁平"):
+        return round(d - max(h, a), 1)
+    raise ValueError("side must be 主|客|平")
+
+
+def draw_tie_block(p_h: float, p_d: float, p_a: float, side: str) -> bool:
+    """V17.4.131：胜与平几乎并列则禁止锁，方向只能观望。"""
+    return draw_tie_gap(p_h, p_d, p_a, side) <= DRAW_TIE_PP
 
 
 def parse_sp_line(line: str) -> Tuple[float, float, float] | None:
@@ -274,6 +310,19 @@ def run_lint(filepath: str) -> None:
         print("未发现低结构硬焊/镜像场压边问题 ✓")
 
 
+def run_draw_tie(p_h: float, p_d: float, p_a: float, side: str) -> None:
+    """单场平贴判定。概率合计约 1 或约 100。"""
+    gap = draw_tie_gap(p_h, p_d, p_a, side)
+    blocked = gap <= DRAW_TIE_PP
+    h, d, a = probabilities_to_percent(p_h, p_d, p_a)
+    print(f"p_model={h:.1f}/{d:.1f}/{a:.1f}｜侧={side.strip()}")
+    if blocked:
+        print(f"平贴=触发｜胜−平={gap:.1f}pt")
+        print("方向=观望")
+    else:
+        print(f"平贴=未触发｜胜−平={gap:.1f}pt")
+
+
 def run_mirror(lam_h: float, lam_a: float) -> None:
     """单场镜像场判定。"""
     rel = abs(lam_h - lam_a) / max(lam_h, lam_a) * 100
@@ -304,6 +353,12 @@ if __name__ == "__main__":
     p_mirror.add_argument('lam_h', type=float, help='λ_H')
     p_mirror.add_argument('lam_a', type=float, help='λ_A')
 
+    p_tie = sub.add_parser('draw-tie', help='平贴禁锁：胜与平相差≤1个百分点')
+    p_tie.add_argument('p_h', type=float, help='主胜概率（0–1 或百分数）')
+    p_tie.add_argument('p_d', type=float, help='平概率')
+    p_tie.add_argument('p_a', type=float, help='客胜概率')
+    p_tie.add_argument('--side', required=True, help='拟锁侧：主|客|平')
+
     p_lint = sub.add_parser('lint', help='扫描草稿文件')
     p_lint.add_argument('file', help='草稿 markdown 文件路径')
 
@@ -315,6 +370,12 @@ if __name__ == "__main__":
         run_tag(args.p_h, args.p_d, args.p_a)
     elif args.cmd == 'mirror':
         run_mirror(args.lam_h, args.lam_a)
+    elif args.cmd == 'draw-tie':
+        try:
+            run_draw_tie(args.p_h, args.p_d, args.p_a, args.side)
+        except ValueError as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            sys.exit(2)
     elif args.cmd == 'lint':
         run_lint(args.file)
     else:
