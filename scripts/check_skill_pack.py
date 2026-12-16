@@ -15,7 +15,6 @@ CURRENT_SCRIPTS = [
     "lambda_sheet.py",
     "pick_2chuan1.py",
     "score_ledger_lite.py",
-    "market_parlay.py",
 ]
 DEAD = [
     "output-template.md",

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """λ 工作表计算器：联赛基准 × 攻防强度 → λ 与区间。
 
-口径见 references/lambda工作表.md。本脚本只做算术与校验；
-V17.4.123 起禁止 adj/人工修正项。
+口径见 references/lambda工作表.md。本脚本只做算术与校验。
 """
 from __future__ import annotations
 
@@ -46,15 +45,7 @@ def main(argv=None):
     p.add_argument('--friendly', action='store_true', help='友谊赛或大幅轮换预期')
     p.add_argument('--collapse-risk', action='store_true',
                    help='同一功能单元≥2主力缺阵；仅加宽 u，不改 λ')
-    # 旧参数：若仍传入且≠1，直接拒绝，防止假装还在用修正项
-    p.add_argument('--adj-h', type=float, default=None, help=argparse.SUPPRESS)
-    p.add_argument('--adj-a', type=float, default=None, help=argparse.SUPPRESS)
     args = p.parse_args(argv)
-
-    if args.adj_h is not None or args.adj_a is not None:
-        print('错误：adj/修正项已废止（V17.4.123）。伤停只进方向与 --collapse-risk/--lineup-unknown。',
-              file=sys.stderr)
-        return 2
 
     lg_h = _positive('--league-home', args.league_home, 0.2, 3.0)
     lg_a = _positive('--league-away', args.league_away, 0.2, 3.0)
