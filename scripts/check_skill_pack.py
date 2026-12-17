@@ -9,7 +9,6 @@ ROOT = Path(__file__).resolve().parent.parent
 PKG = ROOT / "skills" / "football-predict-v17"
 
 CURRENT_SCRIPTS = [
-    "structure_gate.py",
     "probability_model.py",
     "conservative_probability.py",
     "lambda_sheet.py",
@@ -24,6 +23,8 @@ DEAD = [
     "scripts/lint_draft.py",
     "scripts/audit_delivery.py",
     "scripts/score_ledger.py",
+    "scripts/structure_gate.py",
+    "scripts/test_draw_tie.py",
 ]
 CORE = ["SKILL.md", "使用.md", "防偷懒.md"]
 

@@ -45,9 +45,8 @@ def poisson_probabilities(lam, tail_tolerance=1e-4, max_goals=30):
     raise ValueError('λ 过大或 max_goals 太小，尾部未达到精度要求')
 
 
-# Dixon-Coles 低比分修正：ρ<0 抬高 0-0/1-1、压低 1-0/0-1。
-# -0.10：40 场账本按时间往前验证 Brier 0.617→0.614，平局均值 24%→26%（实际 30%）。
-DC_RHO = -0.10
+# 基础模型不加低比分修正。Dixon-Coles ρ 只允许由验证过的模型显式传入。
+DC_RHO = 0.0
 
 
 def _dc_tau(home_goals, away_goals, lambda_home, lambda_away, rho):

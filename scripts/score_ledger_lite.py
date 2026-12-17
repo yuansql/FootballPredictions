@@ -52,7 +52,7 @@ def pick_won(pick, score):
         idx = 0 if adjusted > 0 else 1 if adjusted == 0 else 2
         return idx == HANDICAP_RESULT[side]
     if '球' in pick and '+' in pick:
-        # V17.4.128 观望小球：0球+1球 / 1球+2球
+        # 观望方向下的相邻总进球小球组合：0球+1球 / 1球+2球
         opts = re.split(r'(?<=球)\+', pick)
         total = home + away
         for opt in opts:
@@ -96,7 +96,7 @@ def load(paths):
 
 
 def report_research_ticket(all_scored):
-    """ticket=是 且有 pick/sp 的腿，按日凑成研究二串一复盘（V17.4.109）。"""
+    """ticket=是 且有 pick/sp 的腿，按日复盘研究二串一。"""
     by_date = {}
     for r in all_scored:
         if (r.get('ticket') or '').strip() == '是' and (r.get('pick') or '').strip():

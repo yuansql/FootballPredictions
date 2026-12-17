@@ -1,34 +1,17 @@
 #!/usr/bin/env python3
-"""研究二串一组票器（V17.4.129）。
+"""按独立模型 EV 挑选竞彩二串一；无合格二串一时回退到单关。
 
-从当日研究候选里枚举跨场组合，输出「合计 SP≥2.00 且联合命中最高」的一组。
-
-输入 CSV（utf-8，含表头）：
-  match,option,sp,p_model,direction[,cons_p]
-示例：
-  周四001马赛vs塞尔塔,主胜,1.80,0.618,锁主,0.479
-  周四005某场,1球+2球,3.40/3.50,0.55,观望,0.42
-
-规则：
-  1. **候选硬闸（V17.4.129）**：
-     - `锁主|锁客|锁平` + 胜平负单选（主胜/平/客胜）；
-     - 或 `观望` + 小球双档 `0球+1球` / `1球+2球`（sp 用 `/` 写两档）。
-     - `主不败|客不败` 一律剔除。缺 direction → 报错。
-  2. 两腿必须来自不同场次；
-  3. 合计 SP：锁腿用单 SP；小球腿用两档 **较低** SP 与另一腿相乘，须 ≥ 2.00；
-     小球腿按 **2 注** 计本金（打印注明）。
-  4. 默认按 p_model 乘积最高排序；`--rank cons` 用 cons_p。
-  5. EV / 保守 EV 只记账，不作空仓闸。
-
-宿主（写入 CSV 前）：打架场只能观望；小球须矩阵众数≤2、保守不顶 3+，且未触
-性质否决（杯赛/大轮换、单侧样本场均进≥1.8、后防塌方）。本脚本不判性质。
+CSV 列：match,option,sp,p_model,direction[,calibration]
+- 普通 SPF：sp 与 p_model 各填一个数。
+- 小球相邻档：sp 与 p_model 都按选项顺序用 / 分隔，例如 3.4/3.5 与 0.18/0.21。
+- calibration=verified 表示概率来自已通过样本外验证的版本；缺省按初筛估值标记。
 """
 from __future__ import annotations
 
 import argparse
 import csv
 import itertools
-import re
+import math
 import sys
 from pathlib import Path
 
@@ -37,152 +20,141 @@ SPF_OPTS = frozenset({'主胜', '平', '客胜'})
 SMALL_OPTS = frozenset({'0球+1球', '1球+2球'})
 
 
-def parse_sp_field(option: str, sp_raw: str):
-    """Return (display, min_sp, n_notes)."""
-    raw = (sp_raw or '').strip()
-    if option in SMALL_OPTS:
-        parts = [p.strip() for p in raw.split('/') if p.strip()]
-        if len(parts) != 2:
-            raise ValueError(f'小球腿 sp 须两档用/分隔，得到 {sp_raw!r}')
-        sps = [float(x) for x in parts]
-        if any(s <= 1 for s in sps):
-            raise ValueError(f'非法小球 SP：{sp_raw!r}')
-        return raw, min(sps), 2
-    sp = float(raw)
-    if sp <= 1:
-        raise ValueError(f'非法 SP：{sp_raw!r}')
-    return raw, sp, 1
+def _number(value, name, *, low=0.0, high=None, low_inclusive=True):
+    number = float(value)
+    ok_low = number >= low if low_inclusive else number > low
+    if not math.isfinite(number) or not ok_low or (high is not None and number > high):
+        raise ValueError(f'{name} 数值无效：{value!r}')
+    return number
+
+
+def _split_numbers(raw, count, name):
+    parts = [part.strip() for part in str(raw or '').split('/')]
+    if len(parts) != count:
+        raise ValueError(f'{name} 须提供 {count} 个数并用 / 分隔：{raw!r}')
+    return parts
 
 
 def load_options(path: Path):
-    rows = []
-    skipped = []
-    with open(path, newline='', encoding='utf-8-sig') as fh:
-        reader = csv.DictReader(fh)
-        if not reader.fieldnames or 'direction' not in reader.fieldnames:
-            raise ValueError('候选 CSV 必须含 direction 列')
+    rows, skipped = [], []
+    with open(path, newline='', encoding='utf-8-sig') as handle:
+        reader = csv.DictReader(handle)
+        required = {'match', 'option', 'sp', 'p_model', 'direction'}
+        if not reader.fieldnames or not required.issubset(reader.fieldnames):
+            raise ValueError(f'候选 CSV 必须含列：{", ".join(sorted(required))}')
         for row in reader:
-            direction = (row.get('direction') or '').strip()
-            option = (row.get('option') or '').strip()
             match = (row.get('match') or '?').strip()
-            ok = False
-            if direction in LOCK_DIRS and option in SPF_OPTS:
-                ok = True
-            elif direction == '观望' and option in SMALL_OPTS:
-                ok = True
-            if not ok:
+            option = (row.get('option') or '').strip()
+            direction = (row.get('direction') or '').strip()
+            if not ((direction in LOCK_DIRS and option in SPF_OPTS)
+                    or (direction == '观望' and option in SMALL_OPTS)):
                 skipped.append(f'{match}·{direction or "空"}/{option or "空"}')
                 continue
-            try:
-                sp_disp, sp_min, n_notes = parse_sp_field(option, row['sp'])
-            except ValueError as exc:
-                raise ValueError(f'{match}: {exc}') from exc
-            p_model = float(row['p_model'])
-            if not 0 < p_model <= 1:
-                raise ValueError(f'非法 p_model：{row}')
-            cons_p = float(row['cons_p']) if (row.get('cons_p') or '').strip() else None
-            if cons_p is not None and not 0 < cons_p <= 1:
-                raise ValueError(f'非法 cons_p：{row}')
+
+            count = 2 if option in SMALL_OPTS else 1
+            sp_parts = _split_numbers(row.get('sp'), count, f'{match} SP')
+            p_parts = _split_numbers(row.get('p_model'), count, f'{match} p_model')
+            sps = tuple(_number(value, f'{match} SP', low=1.0, low_inclusive=False)
+                        for value in sp_parts)
+            probs = tuple(_number(value, f'{match} p_model', high=1.0)
+                          for value in p_parts)
+            if sum(probs) > 1 + 1e-9:
+                raise ValueError(f'{match} 小球选项概率之和不得超过 1：{probs}')
+
+            expected_return = sum(prob * sp for prob, sp in zip(probs, sps))
+            leg_ev = expected_return / count - 1
+            if leg_ev <= 0:
+                skipped.append(f'{match}·{option}（EV={leg_ev * 100:+.1f}%）')
+                continue
+
+            calibration = (row.get('calibration') or 'preliminary').strip().lower()
+            value_state = '样本外验证正期望' if calibration == 'verified' else '初筛正期望'
             rows.append({
                 'match': match,
                 'option': option,
-                'sp': sp_min,
-                'sp_disp': sp_disp,
-                'n_notes': n_notes,
-                'p_model': p_model,
-                'cons_p': cons_p,
                 'direction': direction,
+                'sps': sps,
+                'probs': probs,
+                'sp_display': '/'.join(f'{sp:g}' for sp in sps),
+                'p_display': '/'.join(f'{prob:.4f}' for prob in probs),
+                'cover_p': sum(probs),
+                'stake_units': count,
+                'leg_ev': leg_ev,
+                'leg_return_factor': expected_return / count,
+                'value_state': value_state,
             })
     if skipped:
-        print(f'候选硬闸剔除：{", ".join(skipped)}')
-    if len(rows) < 2:
-        raise ValueError(
-            f'合格候选不足 2 个（当前 {len(rows)}），研究二串一=空仓'
-            '（V17.4.129：锁向SPF 或 观望小球）'
-        )
+        print('未入票候选：' + '；'.join(skipped))
     return rows
 
 
-def best_combo(rows, min_sp=2.0, rank='model'):
+def best_combo(rows, min_sp=2.0):
     combos = []
     for a, b in itertools.combinations(rows, 2):
         if a['match'] == b['match']:
             continue
-        total_sp = a['sp'] * b['sp']
-        if total_sp < min_sp:
+        total_sp_floor = min(a['sps']) * min(b['sps'])
+        if total_sp_floor < min_sp:
             continue
-        joint_model = a['p_model'] * b['p_model']
-        joint_cons = (
-            a['cons_p'] * b['cons_p']
-            if a['cons_p'] is not None and b['cons_p'] is not None
-            else None
+        stake_units = a['stake_units'] * b['stake_units']
+        expected_return = (
+            a['leg_return_factor'] * b['leg_return_factor'] * stake_units
         )
-        stake_units = a['n_notes'] * b['n_notes']
+        ev = expected_return / stake_units - 1
         combos.append({
             'legs': (a, b),
-            'total_sp': total_sp,
-            'joint_model': joint_model,
-            'joint_cons': joint_cons,
+            'sp_floor': total_sp_floor,
             'stake_units': stake_units,
-            'ev': joint_model * total_sp - 1,
-            'cons_ev': (joint_cons * total_sp - 1) if joint_cons is not None else None,
+            'joint_cover_p': a['cover_p'] * b['cover_p'],
+            'expected_return': expected_return,
+            'ev': ev,
+            'value_state': '样本外验证正期望'
+                if all(x['value_state'] == '样本外验证正期望' for x in (a, b))
+                else '初筛正期望',
         })
-    if rank == 'cons':
-        def key(c):
-            return (c['joint_cons'] is not None, c['joint_cons'] or 0.0)
-    else:
-        def key(c):
-            return c['joint_model']
-    return sorted(combos, key=key, reverse=True)
+    return sorted(combos, key=lambda combo: (combo['ev'], combo['joint_cover_p']), reverse=True)
+
+
+def _print_leg(row):
+    return (f"{row['match']}·{row['option']}({row['sp_display']})"
+            f"[p={row['p_display']}, EV={row['leg_ev'] * 100:+.1f}%]")
 
 
 def main(argv=None) -> int:
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('csv', type=Path, help='候选选项 CSV（须含 direction）')
-    p.add_argument('--min-sp', type=float, default=2.0, help='最低合计 SP，默认 2.00')
-    p.add_argument('--top', type=int, default=5, help='展示前 N 组')
-    p.add_argument('--rank', choices=('model', 'cons'), default='model',
-                   help='排序键：model=联合 p_model（默认）；cons=联合保守 P')
-    args = p.parse_args(argv)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('csv', type=Path, help='候选 CSV')
+    parser.add_argument('--min-sp', type=float, default=2.0, help='二串一最低 SP 乘积，默认 2.00')
+    args = parser.parse_args(argv)
+    if not math.isfinite(args.min_sp) or args.min_sp <= 1:
+        parser.error('--min-sp 必须是大于 1 的有限数')
 
     try:
         rows = load_options(args.csv)
-    except ValueError as exc:
-        msg = str(exc)
-        if '空仓' in msg:
-            print(msg)
-            return 1
-        print(f'错误：{msg}', file=sys.stderr)
+    except (OSError, ValueError) as exc:
+        print(f'错误：{exc}', file=sys.stderr)
         return 2
 
-    if args.rank == 'cons' and any(r['cons_p'] is None for r in rows):
-        print('错误：--rank cons 要求每行都有 cons_p', file=sys.stderr)
-        return 2
+    combos = best_combo(rows, args.min_sp)
+    if combos:
+        chosen = combos[0]
+        a, b = chosen['legs']
+        print(f'推荐单={a["match"]}·{a["option"]}({a["sp_display"]}) × '
+              f'{b["match"]}·{b["option"]}({b["sp_display"]})')
+        print(f'价值状态={chosen["value_state"]}｜SP下限乘积={chosen["sp_floor"]:.2f}'
+              f'｜联合覆盖概率={chosen["joint_cover_p"] * 100:.1f}%'
+              f'｜整单EV={chosen["ev"] * 100:+.1f}%｜票面注数={chosen["stake_units"]}')
+        return 0
 
-    combos = best_combo(rows, args.min_sp, args.rank)
-    if not combos:
-        print(f'无可行组合：没有任何跨场组合满足合计SP≥{args.min_sp:.2f}，本日研究二串一=空仓')
-        return 1
+    if rows:
+        chosen = max(rows, key=lambda row: (row['leg_ev'], row['cover_p']))
+        print(f'推荐单=单关·{chosen["match"]}·{chosen["option"]}({chosen["sp_display"]})')
+        print(f'价值状态={chosen["value_state"]}｜方向={chosen["direction"]}'
+              f'｜p={chosen["p_display"]}｜EV={chosen["leg_ev"] * 100:+.1f}%')
+        print('回退原因=没有满足不同场次与最低SP条件的正期望二串一')
+        return 0
 
-    for i, c in enumerate(combos[: args.top], 1):
-        a, b = c['legs']
-        cons_hit = (
-            f"｜联合保守命中={c['joint_cons'] * 100:.1f}%"
-            if c['joint_cons'] is not None else ''
-        )
-        cons_ev = (
-            f"｜保守EV={c['cons_ev'] * 100:+.1f}%"
-            if c['cons_ev'] is not None else ''
-        )
-        stake = f"｜注数={c['stake_units']}（本金按{c['stake_units']}×单注）" if c['stake_units'] > 1 else ''
-        print(f"#{i} {a['match']}·{a['option']}({a['sp_disp']}) × {b['match']}·{b['option']}({b['sp_disp']})")
-        print(f"   合计SP≥{c['total_sp']:.2f}（按较低档）｜联合命中(p_model)={c['joint_model'] * 100:.1f}%"
-              f"{cons_hit}｜EV={c['ev'] * 100:+.1f}%{cons_ev}{stake}")
-
-    rank_name = '联合p_model最高' if args.rank == 'model' else '联合保守命中最高'
-    print(f"推荐组合=第1组｜规则=锁向SPF或观望小球+SP≥{args.min_sp:.2f}+{rank_name}"
-          f"（EV/保守EV只记账，不作闸｜V17.4.129）")
-    return 0
+    print('推荐单=空仓｜原因=没有可买且模型EV为正的合格候选')
+    return 1
 
 
 if __name__ == '__main__':

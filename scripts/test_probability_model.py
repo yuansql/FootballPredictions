@@ -27,7 +27,7 @@ class ProbabilityModelTests(unittest.TestCase):
 
     def test_dixon_coles_lifts_draw_and_keeps_mass(self):
         plain = score_matrix(1.4, 1.1, rho=0)
-        fixed = score_matrix(1.4, 1.1)
+        fixed = score_matrix(1.4, 1.1, rho=-0.10)
         self.assertAlmostEqual(fixed['coverage'], plain['coverage'], places=9)
         self.assertGreater(result_probabilities(fixed)[1], result_probabilities(plain)[1])
         self.assertGreater(fixed['matrix'][0][0], plain['matrix'][0][0])

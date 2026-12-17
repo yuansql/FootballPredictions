@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 同步框架到 skills/.../references + 本机 Cursor/Agents skill
-# 默认装本机；仅打包：--no-local
-# V17.4.117：交卷模版并进 SKILL；不再同步 output-template.md
+# 默认装本机；仅打包：--no-local；仅同步 Agents 安装：--agents-only
+# 交付模板以内嵌 SKILL.md 为准；不再同步独立模板文件。
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PKG="$ROOT/skills/football-predict-v17"
@@ -12,8 +12,9 @@ for arg in "$@"; do
   case "$arg" in
     --no-local) LOCAL=0 ;;
     --local-cursor) LOCAL=1 ;;
+    --agents-only) LOCAL=2 ;;
     -h|--help)
-      echo "Usage: $0 [--local-cursor|--no-local]"
+      echo "Usage: $0 [--local-cursor|--no-local|--agents-only]"
       exit 0
       ;;
   esac
@@ -50,7 +51,7 @@ cp "$ROOT"/references/*.md "$REF/" 2>/dev/null || true
 [[ -f "$ROOT/防偷懒.md" ]] && cp "$ROOT/防偷懒.md" "$PKG/防偷懒.md"
 [[ -f "$ROOT/使用.md" ]] && cp "$ROOT/使用.md" "$PKG/使用.md"
 
-SCRIPTS=(structure_gate.py probability_model.py conservative_probability.py lambda_sheet.py pick_2chuan1.py score_ledger_lite.py)
+SCRIPTS=(probability_model.py conservative_probability.py lambda_sheet.py pick_2chuan1.py score_ledger_lite.py)
 for s in "${SCRIPTS[@]}"; do
   cp "$ROOT/scripts/$s" "$PKG/scripts/$s"
 done
@@ -78,6 +79,8 @@ purge_dead() {
     "$dest/scripts/test_execution_gate.py" \
     "$dest/scripts/test_lint_conservative.py" \
     "$dest/scripts/check_skill_pack.py" \
+    "$dest/scripts/structure_gate.py" \
+    "$dest/scripts/test_draw_tie.py" \
     "$dest/scripts/score_ledger.py" \
     "$dest/scripts/backtest_structure_gate.py" \
     "$dest/scripts/clause_heatmap.py" \
@@ -130,6 +133,10 @@ if [[ "$LOCAL" -eq 1 ]]; then
     fi
   done
   echo "OK synced → ${REF} + 本机 Cursor (${CUR} 与 ~/.cursor/skills/football-predict-v17)"
+elif [[ "$LOCAL" -eq 2 ]]; then
+  AGENTS="$HOME/.agents/skills/football-predict-v17"
+  sync_local_skill "$AGENTS"
+  echo "OK synced → ${AGENTS}"
 else
   purge_dead "$PKG"
   echo "OK synced → ${REF}（--no-local 未装本机）"

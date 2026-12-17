@@ -2,7 +2,7 @@
 
 体彩/竞彩足球分析 Agent Skill。按 `SKILL.md` 的三步执行：挑选最多 5 场，逐场分析，分开给出推荐单和博单。
 
-完整用法 → [使用.md](./使用.md) · 作业细则与交卷模版 → [SKILL.md](./SKILL.md)
+三步流程、分析口径与出单规则 → [SKILL.md](./SKILL.md)
 
 仓库：https://github.com/yuansql/FootballPredictions
 
