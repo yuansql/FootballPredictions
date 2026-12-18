@@ -14,10 +14,17 @@ def devig_multiplicative(odds):
     return tuple(value / overround for value in inverse)
 
 
-MODEL_WEIGHT = 0.3
+def blend_with_market(p_model, odds, *, weight=None):
+    """仅供已完成样本外验证的市场融合模型使用。
 
-
-def blend_with_market(p_model, odds, weight=MODEL_WEIGHT):
+    目标 SP 生成的市场概率不能默认混入 p_model 后再用同一 SP 算 EV。
+    未传入经过验证的 weight 时直接拒绝，避免把市场价格重复计入价值判断。
+    """
+    if weight is None:
+        raise ValueError('市场融合权重必须来自样本外验证；未验证时只使用 p_model，p_market 仅作参照')
+    weight = float(weight)
+    if not math.isfinite(weight) or not 0 <= weight <= 1:
+        raise ValueError('市场融合权重须在 0..1')
     market = devig_multiplicative(odds)
     if len(market) != len(p_model):
         raise ValueError('p_model 与赔率项数不一致')

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """价值档：按 EV 挑选竞彩二串一；无合格二串一时回退到单关。
 
-CSV 列：match,option,sp,p_model,direction[,calibration]（p_model 列填 p_final）
+CSV 列：match,option,sp,p_model,direction[,calibration]（p_model 必须是独立模型或样本外校准概率，不填目标 SP 混合值）
 - 普通 SPF：sp 与 p_model 各填一个数。
 - 小球相邻档：sp 与 p_model 都按选项顺序用 / 分隔，例如 3.4/3.5 与 0.18/0.21。
 - calibration=verified 表示概率来自已通过样本外验证的版本；缺省按初筛估值标记。
@@ -17,6 +17,7 @@ from pathlib import Path
 
 LOCK_DIRS = frozenset({'锁主', '锁客', '锁平'})
 SPF_OPTS = frozenset({'主胜', '平', '客胜'})
+HANDICAP_OPTS = frozenset({'让胜', '让平', '让负'})
 SMALL_OPTS = frozenset({'0球+1球', '1球+2球'})
 
 
@@ -46,8 +47,8 @@ def load_options(path: Path):
             match = (row.get('match') or '?').strip()
             option = (row.get('option') or '').strip()
             direction = (row.get('direction') or '').strip()
-            if not ((direction in LOCK_DIRS and option in SPF_OPTS)
-                    or (direction == '观望' and option in SMALL_OPTS)):
+            if not ((direction in LOCK_DIRS and option in (SPF_OPTS | HANDICAP_OPTS))
+                    or (direction == '观望' and (option in SMALL_OPTS or option == '让平'))):
                 skipped.append(f'{match}·{direction or "空"}/{option or "空"}')
                 continue
 

@@ -17,7 +17,7 @@ class ProbabilityModelTests(unittest.TestCase):
 
     def test_blend_with_market(self):
         odds = (1.61, 4.08, 4.44)
-        market, final, gap = blend_with_market((0.42, 0.29, 0.29), odds)
+        market, final, gap = blend_with_market((0.42, 0.29, 0.29), odds, weight=0.3)
         self.assertEqual(market, devig_multiplicative(odds))
         self.assertAlmostEqual(final[0], 0.3 * 0.42 + 0.7 * market[0])
         self.assertAlmostEqual(sum(final), 1)

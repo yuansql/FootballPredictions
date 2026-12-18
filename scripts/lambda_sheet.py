@@ -62,8 +62,8 @@ def main(argv=None):
     parser.add_argument('--gf-a', required=True, type=float, help='客队本赛季客场场均进球')
     parser.add_argument('--ga-a', required=True, type=float, help='客队本赛季客场场均失球')
     parser.add_argument('--n-a', required=True, type=int, help='客队本赛季客场样本数')
-    parser.add_argument('--k', default=6.0, type=float,
-                        help='由过往赛季时间前推验证确定的收缩强度；无验证值时用默认 6，结果标初步估值·默认k')
+    parser.add_argument('--k', required=True, type=float,
+                        help='由过往赛季时间前推验证确定的收缩强度；没有验证值时不得手设')
     args = parser.parse_args(argv)
     result = calculate(args)
     gf_h, ga_h, gf_a, ga_a = result['adjusted_rates']
@@ -71,7 +71,7 @@ def main(argv=None):
     lam_h, lam_a = result['lambdas']
     n_h, n_a = result['samples']
 
-    print(f'n_H={n_h:g}｜n_A={n_a:g}｜k={result["k"]:g}（非验证值即为初步估值·默认k）')
+    print(f'n_H={n_h:g}｜n_A={n_a:g}｜k={result["k"]:g}（须来自时间前推验证）')
     print(f'调整后率：H进={gf_h:.3f}｜H失={ga_h:.3f}｜A进={gf_a:.3f}｜A失={ga_a:.3f}')
     print(f'att_H={att_h:.3f}｜def_H={def_h:.3f}｜att_A={att_a:.3f}｜def_A={def_a:.3f}')
     print(f'λ_H={lam_h:.4f}｜λ_A={lam_a:.4f}')
