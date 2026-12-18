@@ -2,8 +2,8 @@
 import math
 import unittest
 
-from probability_model import (brier_score, break_even_probability, devig_multiplicative,
-                               expected_value, handicap_probabilities, log_loss,
+from probability_model import (blend_with_market, brier_score, break_even_probability,
+                               devig_multiplicative, expected_value, handicap_probabilities, log_loss,
                                result_probabilities, score_matrix, total_goals_probabilities)
 
 
@@ -14,6 +14,16 @@ class ProbabilityModelTests(unittest.TestCase):
         self.assertAlmostEqual(break_even_probability(1.8), 1 / 1.8)
         self.assertLess(expected_value(0.511, 1.8), 0)
         self.assertGreater(expected_value(0.60, 1.8), 0)
+
+    def test_blend_with_market(self):
+        odds = (1.61, 4.08, 4.44)
+        market, final, gap = blend_with_market((0.42, 0.29, 0.29), odds)
+        self.assertEqual(market, devig_multiplicative(odds))
+        self.assertAlmostEqual(final[0], 0.3 * 0.42 + 0.7 * market[0])
+        self.assertAlmostEqual(sum(final), 1)
+        self.assertAlmostEqual(gap, max(abs(m - k) for m, k in zip((0.42, 0.29, 0.29), market)))
+        with self.assertRaises(ValueError):
+            blend_with_market((0.5, 0.5), odds)
 
     def test_dynamic_truncation_and_markets_share_matrix(self):
         model = score_matrix(3.2, 2.8)

@@ -1,8 +1,8 @@
 # FootballPredictions · 足球预测框架
 
-体彩/竞彩足球分析 Agent Skill。按 `SKILL.md` 的三步执行：挑选最多 5 场，逐场分析，分开给出推荐单和博单。
+体彩/竞彩足球分析 Agent Skill。赛前稿：三档出单（稳健、价值、娱乐小注）、全板速览、最多 5 场重点拆解。
 
-三步流程、分析口径与出单规则 → [SKILL.md](./SKILL.md)
+流程、分析口径与出单规则 → [SKILL.md](./SKILL.md)
 
 仓库：https://github.com/yuansql/FootballPredictions
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""按独立模型 EV 挑选竞彩二串一；无合格二串一时回退到单关。
+"""价值档：按 EV 挑选竞彩二串一；无合格二串一时回退到单关。
 
-CSV 列：match,option,sp,p_model,direction[,calibration]
+CSV 列：match,option,sp,p_model,direction[,calibration]（p_model 列填 p_final）
 - 普通 SPF：sp 与 p_model 各填一个数。
 - 小球相邻档：sp 与 p_model 都按选项顺序用 / 分隔，例如 3.4/3.5 与 0.18/0.21。
 - calibration=verified 表示概率来自已通过样本外验证的版本；缺省按初筛估值标记。
@@ -138,7 +138,7 @@ def main(argv=None) -> int:
     if combos:
         chosen = combos[0]
         a, b = chosen['legs']
-        print(f'推荐单={a["match"]}·{a["option"]}({a["sp_display"]}) × '
+        print(f'价值={a["match"]}·{a["option"]}({a["sp_display"]}) × '
               f'{b["match"]}·{b["option"]}({b["sp_display"]})')
         print(f'价值状态={chosen["value_state"]}｜SP下限乘积={chosen["sp_floor"]:.2f}'
               f'｜联合覆盖概率={chosen["joint_cover_p"] * 100:.1f}%'
@@ -147,13 +147,13 @@ def main(argv=None) -> int:
 
     if rows:
         chosen = max(rows, key=lambda row: (row['leg_ev'], row['cover_p']))
-        print(f'推荐单=单关·{chosen["match"]}·{chosen["option"]}({chosen["sp_display"]})')
+        print(f'价值=单关·{chosen["match"]}·{chosen["option"]}({chosen["sp_display"]})')
         print(f'价值状态={chosen["value_state"]}｜方向={chosen["direction"]}'
               f'｜p={chosen["p_display"]}｜EV={chosen["leg_ev"] * 100:+.1f}%')
         print('回退原因=没有满足不同场次与最低SP条件的正期望二串一')
         return 0
 
-    print('推荐单=空仓｜原因=没有可买且模型EV为正的合格候选')
+    print('价值=空仓｜原因=没有可买且EV为正的合格候选')
     return 1
 
 

@@ -24,13 +24,15 @@ def test_shrinkage_and_lambdas():
     assert 'λ_A=1.1004' in result.stdout
 
 
-def test_k_is_required_and_inputs_are_validated():
-    assert run(*BASE[:-2]).returncode != 0
+def test_k_defaults_to_6_and_inputs_are_validated():
+    default = run(*BASE[:-2])
+    assert default.returncode == 0, default.stderr
+    assert 'k=6' in default.stdout
     assert run(*BASE, '--k', '0').returncode != 0
     assert run(*BASE, '--n-h', '-1').returncode != 0
 
 
 if __name__ == '__main__':
     test_shrinkage_and_lambdas()
-    test_k_is_required_and_inputs_are_validated()
+    test_k_defaults_to_6_and_inputs_are_validated()
     print('lambda_sheet tests OK')

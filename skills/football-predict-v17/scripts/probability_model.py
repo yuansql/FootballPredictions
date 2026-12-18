@@ -14,6 +14,18 @@ def devig_multiplicative(odds):
     return tuple(value / overround for value in inverse)
 
 
+MODEL_WEIGHT = 0.3
+
+
+def blend_with_market(p_model, odds, weight=MODEL_WEIGHT):
+    market = devig_multiplicative(odds)
+    if len(market) != len(p_model):
+        raise ValueError('p_model 与赔率项数不一致')
+    final = tuple(weight * float(m) + (1 - weight) * k for m, k in zip(p_model, market))
+    gap = max(abs(float(m) - k) for m, k in zip(p_model, market))
+    return market, final, gap
+
+
 def break_even_probability(sp):
     value = float(sp)
     if not math.isfinite(value) or value <= 1:
