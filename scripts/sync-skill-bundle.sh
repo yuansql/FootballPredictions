@@ -43,15 +43,16 @@ for f in "${FILES[@]}"; do
   cp "$src" "$REF/$f"
 done
 
-# 只拷现行 md；缺什么就缺，不从旧包回灌
+# 只拷现行 md 与已验证 k；缺什么就缺，不从旧包回灌
 cp "$ROOT"/references/*.md "$REF/" 2>/dev/null || true
+[[ -f "$ROOT/references/k-validated.json" ]] && cp "$ROOT/references/k-validated.json" "$REF/"
 
 # keep package skill body in sync with repo root working copies when present
 [[ -f "$ROOT/SKILL.md" ]] && cp "$ROOT/SKILL.md" "$PKG/SKILL.md"
 [[ -f "$ROOT/防偷懒.md" ]] && cp "$ROOT/防偷懒.md" "$PKG/防偷懒.md"
 [[ -f "$ROOT/使用.md" ]] && cp "$ROOT/使用.md" "$PKG/使用.md"
 
-SCRIPTS=(probability_model.py conservative_probability.py lambda_sheet.py pick_2chuan1.py score_ledger_lite.py)
+SCRIPTS=(probability_model.py conservative_probability.py lambda_sheet.py pick_2chuan1.py score_ledger_lite.py fit_k.py)
 for s in "${SCRIPTS[@]}"; do
   cp "$ROOT/scripts/$s" "$PKG/scripts/$s"
 done

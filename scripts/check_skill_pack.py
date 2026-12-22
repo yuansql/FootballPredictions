@@ -14,6 +14,7 @@ CURRENT_SCRIPTS = [
     "lambda_sheet.py",
     "pick_2chuan1.py",
     "score_ledger_lite.py",
+    "fit_k.py",
 ]
 DEAD = [
     "output-template.md",
@@ -50,7 +51,7 @@ def main() -> int:
             errors.append(f"dead still in root: {rel}")
         if (PKG / rel).exists():
             errors.append(f"dead still in pack: {rel}")
-    for ref in ("references/取证速查.md", "references/p_model手算.txt", "references/lambda工作表.md"):
+    for ref in ("references/取证速查.md", "references/p_model手算.txt", "references/lambda工作表.md", "references/k-validated.json"):
         if not (ROOT / ref).is_file():
             errors.append(f"missing: {ref}")
     print("\n".join(errors) or "OK")
